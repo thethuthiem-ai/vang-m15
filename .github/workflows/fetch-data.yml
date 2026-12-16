@@ -14,8 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm i --no-save dukascopy-node@1
-      - run: node tools/fetch.mjs
       - name: Binance XAUUSDT 15m
         run: |
           mkdir -p data/bn && cd data/bn
@@ -26,6 +24,16 @@ jobs:
             curl -sfLO "https://data.binance.vision/data/futures/um/daily/klines/XAUUSDT/15m/XAUUSDT-15m-$dd.zip" && unzip -oq "XAUUSDT-15m-$dd.zip" && rm -f "XAUUSDT-15m-$dd.zip" || echo "miss $dd"
           done
           ls | head -50
+      - name: Binance XAUUSDT 1m
+        run: |
+          mkdir -p data/bn1m && cd data/bn1m
+          for m in 2025-12 2026-01 2026-02 2026-03 2026-04 2026-05 2026-06 2026-07 2026-08 2026-09 2026-10 2026-11; do
+            curl -sfLO "https://data.binance.vision/data/futures/um/monthly/klines/XAUUSDT/1m/XAUUSDT-1m-$m.zip" || echo "miss $m"
+          done
+          for d in $(seq 1 16); do dd=$(printf "2026-12-%02d" $d)
+            curl -sfLO "https://data.binance.vision/data/futures/um/daily/klines/XAUUSDT/1m/XAUUSDT-1m-$dd.zip" || echo "miss $dd"
+          done
+          ls -la | head -40
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
