@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vàng M15 Scalping</title>
-<meta name="claude:search" content="Ứng dụng tín hiệu scalping vàng XAU/USD khung 15 phút. Người dùng xem một trong ba trạng thái MUA, BÁN hoặc ĐỨNG NGOÀI, kèm giá vào, cắt lỗ, chốt lời theo tỷ lệ 1:2, khối lượng và phần trăm khả năng thắng ước tính từ lịch sử giá. Giao diện như một thiết bị đo: thang xác suất ngang có kim màu cam, biểu đồ nến và bảng kiểm chứng. Chiến lược phá đỉnh/đáy 12 giờ thuận xu hướng. Còn gọi là gold scalping signal app, XAUUSD M15 breakout signals.">
+<meta name="claude:search" content="Ứng dụng tín hiệu scalping vàng XAU/USD khung 15 phút. Người dùng xem một trong ba trạng thái MUA, BÁN hoặc ĐỨNG NGOÀI, kèm giá vào, cắt lỗ, chốt lời theo tỷ lệ 1:2, khối lượng và phần trăm khả năng thắng ước tính từ lịch sử giá. Giao diện như một thiết bị đo: thang xác suất ngang có kim màu cam, biểu đồ nến và bảng kiểm chứng. Chiến lược phá đỉnh/đáy 12 giờ thuận xu hướng; có phần nhập vốn để tính rủi ro và lợi nhuận. Còn gọi là gold scalping signal app, XAUUSD M15 breakout signals.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#141517">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,7 +44,7 @@ button{cursor:pointer}
 .main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);padding-block:14px 20px}
 .col{display:grid;gap:14px;align-content:start}
 @media (min-width:960px){.main{grid-template-columns:minmax(0,430px) minmax(0,1fr)}}
-@media (max-width:959px){.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}}
+@media (max-width:959px){.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}.o9{order:9}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 h2{font-size:17px;font-weight:800;line-height:1.3}
 .sub{font-size:13px;color:var(--mut)}
@@ -56,6 +56,16 @@ h2{font-size:17px;font-weight:800;line-height:1.3}
 .tile.on.buy{background:var(--buy);border-color:var(--buy);color:var(--on)}
 .tile.on.sell{background:var(--sell);border-color:var(--sell);color:var(--on)}
 .tile.on.wait{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tile.on.pend{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.capin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.capin label{font-size:14px;font-weight:700;display:grid;gap:2px}
+.capin label span{font-size:12px;color:var(--mut);font-weight:500}
+.capin input{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:50px;margin-top:4px}
+.figs b small{display:inline;font-size:13px;color:var(--mut);font-weight:600}
+.orbrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
+.orbrow.on{border-color:var(--acc)}
+.orbrow b{display:block;font-size:15px}.orbrow span{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--bg);color:var(--mut);vertical-align:1px}
 .why{margin-top:12px;font-size:15px;line-height:1.45}
 .why b{font-weight:700}
 .flash{animation:flash 1.2s ease-out 3}
@@ -190,43 +200,54 @@ details[open] summary::after{content:"−"}
       <div id="loadBox"><div class="prog"><i id="progBar"></i></div><p class="note" id="progTxt">Đang tải lịch sử giá để phân tích…</p></div>
     </section>
 
-    <section class="card o2" id="probCard">
+    <section class="card o3" id="capCard">
+      <div class="dh"><h2>Vốn của bạn</h2><span class="sub" id="capS"></span></div>
+      <div class="capin">
+        <label for="c-bal">Vốn tài khoản<span>USD</span><input id="c-bal" type="number" inputmode="decimal" step="1" min="1"></label>
+        <label for="c-risk">Rủi ro mỗi lệnh<span>% vốn, nên 0,5–2%</span><input id="c-risk" type="number" inputmode="decimal" step="0.1" min="0.1"></label>
+      </div>
+      <div class="figs" id="capFigs"></div>
+      <p class="note" id="capNote"></p>
+    </section>
+
+    <section class="card o4" id="probCard">
       <div class="read"><b class="big num" id="pBig">—</b><span id="pLab">khả năng chạm chốt lời trước cắt lỗ</span></div>
       <div class="scale" id="scale"></div>
       <div class="slab" id="slab"></div>
       <p class="ev" id="ev">Con số này được đo từ các tín hiệu tương tự trong lịch sử giá, không phải đoán.</p>
     </section>
 
-    <section class="card o3" id="tkCard">
+    <section class="card o2" id="tkCard">
       <div class="dh"><h2 id="tkT">Phiếu lệnh</h2><span class="sub" id="tkS"></span></div>
       <div id="tk"><p class="empty">Chưa có lệnh. Khi app báo MUA hoặc BÁN, giá vào, cắt lỗ, chốt lời và khối lượng sẽ hiện ở đây.</p></div>
     </section>
 
-    <section class="card o5" id="whyCard">
+    <section class="card o6" id="whyCard">
       <h2 id="ckT">Điều kiện vào lệnh</h2>
       <ul class="chk" id="chk"></ul>
     </section>
   </div>
 
   <div class="col">
-    <section class="card chart o4">
+    <section class="card chart o5">
       <div class="ch-h"><h2>Biểu đồ M15</h2><div class="leg"><span class="k0">EMA 50</span><span class="k1">EMA 200</span><span class="k2">Đỉnh/đáy 12 giờ</span></div></div>
       <div class="fig" id="fig"></div>
     </section>
 
-    <section class="card o6" id="stCard">
+    <section class="card o7" id="stCard">
       <h2>Chiến lược và kiểm chứng</h2>
       <p class="sub" id="stSub">Chọn mức lọc. Lọc càng chặt thì tỷ lệ thắng càng cao nhưng ít lệnh hơn.</p>
       <div class="modes" id="modes"></div>
+      <div class="orbrow" id="orbRow"></div>
       <div id="stBody"></div>
     </section>
 
-    <section class="card o7">
+    <section class="card o8">
       <h2 id="hT">Tín hiệu gần đây</h2>
       <ul class="hist" id="hist"><li class="empty" style="display:block">Đang tải…</li></ul>
     </section>
 
-    <details class="card o8" id="setBox">
+    <details class="card o9" id="setBox">
       <summary><b>Cài đặt</b><span id="setSum"></span></summary>
       <div class="set" id="set"></div>
       <div class="acts"><button class="btn ghost" id="reload" type="button">Tải lại và phân tích lại</button><button class="btn ghost" id="snd" type="button" aria-pressed="false">Âm báo: tắt</button></div>
@@ -235,7 +256,7 @@ details[open] summary::after{content:"−"}
 </main>
 
 <footer class="foot">
-  <p><b>Cách app đánh (M15, phá đỉnh/đáy thuận xu hướng):</b> chỉ MUA khi EMA50 trên EMA200 và khung H1 đang tăng, chỉ BÁN khi ngược lại. Lệnh kích hoạt khi nến M15 đóng vượt đỉnh (hoặc thủng đáy) của 48 nến trước đó, tức 12 giờ. Cắt lỗ 1,5 ATR; chốt lời luôn bằng 2 lần cắt lỗ. Ba điều kiện lọc: EMA50 dốc mạnh, ADX từ 24, nến phá không đóng sát đỉnh/đáy. Quá 64 nến (16 giờ) chưa chạm thì đóng.</p>
+  <p><b>Chiến lược · Phá đỉnh/đáy 12 giờ thuận xu hướng:</b> chỉ MUA khi EMA50 trên EMA200 và khung H1 đang tăng (BÁN ngược lại). Lệnh kích hoạt khi nến M15 đóng vượt đỉnh (thủng đáy) của 48 nến trước đó. Cắt lỗ 1,5 ATR, chốt lời gấp đôi. Ba điều kiện lọc: EMA50 dốc mạnh, ADX từ 24, nến phá không đóng sát đỉnh/đáy. Quá 16 giờ chưa chạm thì đóng.</p>
   <p><b>Xác suất tính thế nào:</b> là tỷ lệ chạm chốt lời trước cắt lỗ của các tín hiệu cũ có cùng số điều kiện, chỉ tính những lệnh đã có kết quả trước thời điểm báo tín hiệu. Nến chạm cả SL lẫn TP được tính là thua. Đã trừ spread.</p>
   <p id="srcLine"></p>
   <p>Kết quả quá khứ không bảo đảm tương lai. Đây là công cụ tham khảo, không phải lời khuyên đầu tư; bạn tự quyết định và tự chịu rủi ro. Hãy chạy trên tài khoản demo trước khi dùng tiền thật.</p>
@@ -245,16 +266,17 @@ details[open] summary::after{content:"−"}
 <script>
 {
 const $=id=>document.getElementById(id);
-/* ===================== CHIẾN LƯỢC (chọn từ nghiên cứu 12 tháng giá XAUUSDT M15) =====================
-   MUA: nến M15 đóng TRÊN đỉnh cao nhất 48 nến trước (12 giờ), EMA50 > EMA200, xu hướng H1 tăng. BÁN ngược lại.
-   SL = 1,5 ATR(14), TP = 2 × SL. Đóng nếu sau 64 nến chưa chạm.
-   3 điều kiện lọc: EMA50 dốc mạnh (≥ 0,63 ATR / 8 nến), ADX ≥ 24, nến không đóng sát đỉnh/đáy (< 90% thân nến).    */
-const M15=9e5,H1=36e5,NB=48,SLM=1.5,RR=2,TS=64,SLOPE=.63,ADXM=24,CLOC=.9,K0=10,MINN=20;
+/* ===================== HAI CHIẾN LƯỢC (chọn từ nghiên cứu 12 tháng giá XAUUSDT, kiểm bằng nến 1 phút) =====================
+   1) PHÁ ĐỈNH/ĐÁY 12 GIỜ: nến M15 đóng TRÊN đỉnh 48 nến trước, EMA50 > EMA200, H1 tăng → MUA (ngược lại BÁN).
+      SL = 1,5 ATR(14), TP = 2 × SL, đóng sau 64 nến. Lọc: EMA50 dốc ≥ 0,63 ATR/8 nến, ADX ≥ 24, nến không đóng sát đỉnh/đáy.
+   2) PHÁ BIÊN ĐỘ ĐẦU PHIÊN MỸ: nến 13:00–13:15 UTC (20:00 giờ VN). Đặt BUY STOP trên đỉnh, SELL STOP dưới đáy (+0,05 ATR),
+      hiệu lực 8 nến. SL = cạnh đối diện, TP = 2 × SL, đóng sau 32 nến.                                                             */
+const M15=9e5,H1=36e5,NB=48,SLM=1.5,RR=2,TS=64,SLOPE=.63,ADXM=24,CLOC=.9,K0=10,MINN=20,ORBH=13,ORBV=8,ORBTS=32;
 const MODES=[{k:'Nhiều lệnh',ms:0,d:'mọi tín hiệu phá đỉnh/đáy'},{k:'Cân bằng',ms:2,d:'đủ 2 trên 3 điều kiện'},{k:'Chắc ăn',ms:3,d:'đủ cả 3 điều kiện'}];
-const DEF={bal:1000,risk:1,cs:100,spread:.35,off:0,mode:2,snd:false,tok:'',env:'practice',days:365};
+const DEF={bal:1000,risk:1,cs:100,spread:.35,off:0,mode:2,orb:false,vnd:26000,snd:false,tok:'',env:'practice',days:365};
 let S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('vang_m15_v2')||'{}'))}catch(e){}
-if(!MODES[S.mode])S.mode=2;
+if(!MODES[S.mode])S.mode=2;S.orb=false;
 const save=()=>{try{localStorage.setItem('vang_m15_v2',JSON.stringify(S))}catch(e){}};
 const inClaude=typeof window.claude!=='undefined'||/claude\.(ai|site)|claudeusercontent/.test(location.hostname);
 
@@ -288,42 +310,70 @@ function ind(K){
 const trendAt=(I,i)=>{const d=Math.sign(I.e50[i]-I.e200[i]);return d&&I.h1[i]===d?d:0};
 function scoreOf(I,i,d){const a=I.atr[i]||1e-9,rg=Math.max(1e-9,I.h[i]-I.l[i]),cl=d>0?(I.c[i]-I.l[i])/rg:(I.h[i]-I.c[i])/rg,sl8=i>=8?d*(I.e50[i]-I.e50[i-8])/a:0;
   const f=[sl8>=SLOPE,I.adx[i]>=ADXM,cl<CLOC];return{f,s:f.filter(Boolean).length,cl,sl8}}
-/* Tín hiệu: chỉ trên nến ĐÃ ĐÓNG (i < nC) */
+/* Chiến lược 1: tín hiệu chỉ trên nến ĐÃ ĐÓNG (i < nC) */
 function cands(I,nC,spread){const out=[],{c,hh,ll}=I;
   for(let i=Math.max(I.warm,NB+1);i<nC;i++){
     const d=c[i]>hh[i]&&c[i-1]<=hh[i-1]?1:c[i]<ll[i]&&c[i-1]>=ll[i-1]?-1:0;if(!d)continue;
     if(Math.sign(I.e50[i]-I.e200[i])!==d||I.h1[i]!==d)continue;
     const risk=SLM*I.atr[i],e=c[i];if(!(risk>4*spread))continue;
-    out.push({i,d,e,sl:e-d*risk,tp:e+d*RR*risk,risk,...scoreOf(I,i,d)})}
+    out.push({k:'brk',i,d,e,sl:e-d*risk,tp:e+d*RR*risk,risk,...scoreOf(I,i,d)})}
   return out}
-function resolve(I,t,nC,spread){const{h,l,c}=I,end=Math.min(nC-1,t.i+TS);t.out=null;
-  for(let j=t.i+1;j<=end;j++){
-    if(t.d>0){if(l[j]<=t.sl){t.out='sl';t.j=j;break}if(h[j]>=t.tp){t.out='tp';t.j=j;break}}
-    else{if(h[j]>=t.sl){t.out='sl';t.j=j;break}if(l[j]<=t.tp){t.out='tp';t.j=j;break}}}
-  if(!t.out){if(t.i+TS<=nC-1){t.out='to';t.j=t.i+TS}else{t.out='open';t.j=-1}}
+/* Dò SL/TP từ nến j0; ở nến khớp lệnh chờ chỉ tính SL (thận trọng) */
+function scan(I,t,j0,nC,ts,fillBar,spread){const{h,l,c}=I,end=Math.min(nC-1,j0+ts);t.out=null;
+  for(let j=j0;j<=end;j++){
+    if(t.d>0){if(l[j]<=t.sl){t.out='sl';t.j=j;break}if(!(fillBar&&j===j0)&&h[j]>=t.tp){t.out='tp';t.j=j;break}}
+    else{if(h[j]>=t.sl){t.out='sl';t.j=j;break}if(!(fillBar&&j===j0)&&l[j]<=t.tp){t.out='tp';t.j=j;break}}}
+  if(!t.out){if(j0+ts<=nC-1){t.out='to';t.j=j0+ts}else{t.out='open';t.j=-1}}
   const cost=spread/t.risk;
   t.r=t.out==='tp'?RR-cost:t.out==='sl'?-1-cost:t.out==='to'?t.d*(c[t.j]-t.e)/t.risk-cost:0;
   t.win=t.out==='tp'?1:0}
-/* Xác suất = tỷ lệ chạm TP thực tế của các tín hiệu CŨ cùng số điều kiện, chỉ tính những lệnh đã có kết quả trước tín hiệu này */
+const resolve=(I,t,nC,spread)=>scan(I,t,t.i+1,nC,TS,false,spread);
+/* Chiến lược 2: nến 13:00 UTC đóng → lệnh chờ hai phía; trả về các ngày (st: pending | filled | expired) */
+function orbs(I,nC,spread){const out=[],{t,h,l,c,o}=I;
+  for(let i=Math.max(I.warm,15);i<nC;i++){const dt=new Date(t[i]);if(dt.getUTCHours()!==ORBH||dt.getUTCMinutes()!==0)continue;
+    const a=I.atr[i-1],hi=h[i],lo=l[i];if(hi-lo<.3*a||hi-lo<4*spread)continue;
+    const g={i,hi,lo,buy:hi+.05*a,sell:lo-.05*a,st:'pending',until:t[i]+(ORBV+1)*M15},end=Math.min(nC-1,i+ORBV);
+    for(let j=i+1;j<=end;j++){const up=h[j]>=g.buy,dn=l[j]<=g.sell;if(!up&&!dn)continue;
+      /* Trong nến khớp lệnh: giả định đường giá mở → đáy → đỉnh → đóng (nến tăng) hoặc mở → đỉnh → đáy → đóng (nến giảm) */
+      const pts=c[j]>=o[j]?[o[j],l[j],h[j],c[j]]:[o[j],h[j],l[j],c[j]];let tr=null,res=null;
+      for(let k=0;k<3&&!res;k++){const a=pts[k],b=pts[k+1];
+        if(!tr){let d=0;if(b>a&&b>=g.buy&&a<g.buy)d=1;else if(b<a&&b<=g.sell&&a>g.sell)d=-1;else if(k===0&&a>=g.buy)d=1;else if(k===0&&a<=g.sell)d=-1;
+          if(!d)continue;const e=d>0?Math.max(g.buy,k===0&&a>=g.buy?a:g.buy):Math.min(g.sell,k===0&&a<=g.sell?a:g.sell),sl=d>0?lo:hi,risk=Math.abs(e-sl);
+          tr={k:'orb',i:j,sig:i,d,e,sl,tp:e+d*RR*risk,risk,s:null}}
+        if(tr.d>0){if(b>a&&b>=tr.tp)res='tp';else if(b<a&&b<=tr.sl)res='sl'}else{if(b<a&&b<=tr.tp)res='tp';else if(b>a&&b>=tr.sl)res='sl'}}
+      if(!tr)continue;
+      if(res){tr.out=res;tr.j=j;tr.r=res==='tp'?RR-spread/tr.risk:-1-spread/tr.risk;tr.win=res==='tp'?1:0}else scan(I,tr,j+1,nC,ORBTS-1,false,spread);
+      g.st='filled';g.tr=tr;break}
+    if(g.st==='pending'&&i+ORBV<=nC-1)g.st='expired';
+    out.push(g)}
+  return out}
+/* Xác suất = tỷ lệ chạm TP thực tế của các lệnh CŨ cùng loại (cùng số điều kiện), chỉ tính lệnh đã có kết quả trước tín hiệu này */
 const grp=s=>Math.max(1,s);
 function walk(C){const res=C.filter(t=>t.out!=='open').sort((a,b)=>a.j-b.j),n=[0,0,0,0],w=[0,0,0,0];let k=0,nA=0,wA=0;
   for(const t of C){while(k<res.length&&res[k].j<t.i){const r=res[k],g=grp(r.s);n[g]++;w[g]+=r.win;nA++;wA+=r.win;k++}
     if(nA<MINN){t.p=null;continue}
     const prior=(wA+.38*10)/(nA+10),g=grp(t.s);t.p=(w[g]+K0*prior)/(n[g]+K0)}}
+function walkOrb(T,L){const res=T.filter(t=>t.out!=='open').sort((a,b)=>a.j-b.j);let k=0,n=0,w=0;
+  for(const t of T){while(k<res.length&&res[k].j<t.i){n++;w+=res[k].win;k++}t.p=n>=MINN?(w+K0*.38)/(n+K0):null}
+  while(k<res.length&&res[k].j<=L){n++;w+=res[k].win;k++}return n>=MINN?(w+K0*.38)/(n+K0):null}
 function trade(C,ms){const out=[];let busy=-1;
   for(const t of C){if(t.p==null||t.s<ms||t.i<busy)continue;out.push(t);busy=t.out==='open'?Infinity:t.j}return out}
-function stats(T,wk){const z=T.filter(t=>t.out!=='open');let w=0,r=0,gw=0,gl=0,cum=0,pk=0,dd=0,ls=0,cl=0;
+function stats(T,wk){const z=T.filter(t=>t.out!=='open').sort((a,b)=>a.i-b.i);let w=0,r=0,gw=0,gl=0,cum=0,pk=0,dd=0,ls=0,cl=0;
   for(const t of z){if(t.win){w++;cl=0}else{cl++;ls=Math.max(ls,cl)}r+=t.r;if(t.r>0)gw+=t.r;else gl-=t.r;cum+=t.r;pk=Math.max(pk,cum);dd=Math.max(dd,pk-cum)}
   return{n:z.length,wr:z.length?w/z.length:0,exp:z.length?r/z.length:0,tot:r,pf:gl?gw/gl:(gw?99:0),dd,ls,pw:wk>0?z.length/wk:0}}
 function analyze(K,spread){
   const I=ind(K),nC=K.length&&!K[K.length-1].x?K.length-1:K.length;
   const C=cands(I,nC,spread);for(const t of C)resolve(I,t,nC,spread);walk(C);
+  const G=orbs(I,nC,spread),OT=G.filter(g=>g.tr).map(g=>g.tr),orbP=walkOrb(OT,nC-1);
   const sc0=C.find(t=>t.p!=null),wk=sc0?Math.max(1,(I.t[nC-1]-I.t[sc0.i])/(7*864e5)):1;
   const be=(1+spread/(SLM*(I.atr[nC-1]||10)))/(1+RR);
+  const OTs=OT.filter(t=>t.p!=null);
   const modes=MODES.map(m=>({...stats(trade(C,m.ms),wk),ms:m.ms}));
-  const scored=C.filter(t=>t.p!=null&&t.out!=='open');
-  const bins=[1,2,3].map(g=>{const s=scored.filter(t=>grp(t.s)===g);return{g,n:s.length,act:s.length?s.reduce((x,t)=>x+t.win,0)/s.length:0,avg:s.length?s.reduce((x,t)=>x+t.p,0)/s.length:0}});
-  return{I,nC,C,modes,bins,scored:scored.length,be,wk}}
+  const orbS=stats(OTs,wk);
+  const combo=MODES.map(m=>stats(trade(C,m.ms).concat(OTs),wk));
+  const scored=C.filter(t=>t.p!=null&&t.out!=='open'),os=OTs.filter(t=>t.out!=='open');
+  const bins=[1,2,3].map(g=>{const s=scored.filter(t=>grp(t.s)===g);return{lab:g===1?'0–1 đk':g+' đk',n:s.length,act:s.length?s.reduce((x,t)=>x+t.win,0)/s.length:0,avg:s.length?s.reduce((x,t)=>x+t.p,0)/s.length:0}});
+  return{I,nC,C,G,OT:OTs,orbP,modes,orbS,combo,bins,scored:scored.length,be,wk}}
 
 /* ===================== DỮ LIỆU ===================== */
 async function jget(url,opt){const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(to)}}
@@ -365,6 +415,7 @@ const n2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDig
 const P=v=>n2(v+S.off);
 const usd=x=>'$'+n2(x);
 const U=x=>(x<0?'−$':'+$')+n2(Math.abs(x));
+const V=x=>{const v=Math.abs(x)*S.vnd,s=x<0?'−':'';return '≈ '+s+(v>=1e6?(v/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' triệu':Math.round(v/1e3).toLocaleString('vi-VN')+' nghìn')+' đ'};
 const pc=x=>Math.round(x*100)+'%';
 const sg=(x,f=2)=>(x>=0?'+':'−')+Math.abs(x).toFixed(f);
 const pad=n=>String(n).padStart(2,'0');
@@ -376,6 +427,7 @@ const riskUSD=()=>S.bal*S.risk/100;
 const lotsFor=d=>{let L=Math.floor(riskUSD()/(d*S.cs)/.01+1e-8)*.01;if(L<.01)L=.01;return+L.toFixed(2)};
 const closeT=(I,t)=>I.t[t.i]+M15;
 const condTxt=s=>s+'/3 điều kiện';
+const kname=t=>t.k==='orb'?'Phiên Mỹ':'Phá 12h';
 
 let K=[],A=null,src={key:'',name:''},demo=false,busy=false,lost=false,upd=0,lastAK='',lastSig='',ac=null,stA=null,stK='',spT=0;
 
@@ -387,64 +439,100 @@ function status(){const d=$('dot'),s=$('status');d.className='';
   else if(shut(Date.now()))s.textContent='Thị trường vàng đang nghỉ';
   else{d.className='on';s.textContent='Trực tiếp · cập nhật '+new Date(upd).toLocaleTimeString('vi-VN')}}
 
+/* Trạng thái hiện tại: lệnh mới (vào được ngay), lệnh chờ phiên Mỹ, lệnh đang chạy, hoặc chờ */
 function current(){
-  const{I,nC,C}=A,md=MODES[S.mode],T=trade(C,md.ms),act=T.length&&T[T.length-1].out==='open'?T[T.length-1]:null;
-  const px=K[K.length-1].c,L=nC-1,lastC=C.length&&C[C.length-1].i===L?C[C.length-1]:null;
-  let st='wait',reason='',shown=null,fresh=false;
-  if(act){const mv=act.d*(px-act.e),age=L-act.i,fb=K[K.length-1],nm=act.d>0?'MUA':'BÁN',
-      hit=!fb.x&&fb.t>I.t[L]?(act.d>0?(fb.l<=act.sl?'sl':fb.h>=act.tp?'tp':''):(fb.h>=act.sl?'sl':fb.l<=act.tp?'tp':'')):'';
-    shown=act;
-    if(age===0&&!hit&&Math.abs(mv)<=.3*act.risk&&!shut(Date.now())){st=act.d>0?'buy':'sell';fresh=true;
-      reason=`<b>${nm} ngay quanh giá ${P(act.e)}.</b> Giá vừa phá ${act.d>0?'đỉnh':'đáy'} 12 giờ, đạt ${condTxt(act.s)}. Còn hiệu lực đến ${hm(closeT(I,act)+M15)} nếu giá còn trong khoảng ${P(act.e-.3*act.risk)} – ${P(act.e+.3*act.risk)}.`}
-    else if(hit)reason=`Lệnh ${nm} lúc ${hm(closeT(I,act))} vừa chạm <b>${hit==='tp'?'chốt lời':'cắt lỗ'}</b> trong nến đang chạy. Chờ tín hiệu sau.`;
-    else if(age>0)reason=`Lệnh ${nm} lúc ${hm(closeT(I,act))} đang chạy (${sg(mv/act.risk,1)}R). <b>Không vào mới</b>; ai đã vào thì giữ theo SL/TP bên dưới.`;
-    else reason=`Giá đã chạy ${sg(mv/act.risk,1)}R khỏi giá vào của lệnh ${nm}. <b>Không đuổi theo.</b>`}
-  else if(lastC&&lastC.p!=null&&lastC.s<md.ms){shown=lastC;reason=`Có tín hiệu ${lastC.d>0?'mua':'bán'} phá ${lastC.d>0?'đỉnh':'đáy'} 12 giờ nhưng chỉ đạt <b>${condTxt(lastC.s)}</b> (khả năng ${pc(lastC.p)}), chưa đủ mức lọc "${md.k}". <b>Bỏ qua.</b>`}
-  else if(lastC&&lastC.p==null){reason='Có tín hiệu nhưng chưa đủ dữ liệu lịch sử để chấm xác suất. Đứng ngoài.'}
-  else{const d=trendAt(I,L);let a=-Infinity,b=Infinity;for(let k=Math.max(0,L-NB+1);k<=L;k++){a=Math.max(a,I.h[k]);b=Math.min(b,I.l[k])}
-    reason=d?`Xu hướng <b>${d>0?'tăng':'giảm'}</b> (EMA50 ${d>0?'trên':'dưới'} EMA200, H1 cùng chiều). Chờ nến M15 đóng <b>${d>0?'trên':'dưới'} ${P(d>0?a:b)}</b> (${d>0?'đỉnh':'đáy'} 12 giờ) để ${d>0?'MUA':'BÁN'}.`
-      :'EMA50/EMA200 và xu hướng H1 chưa cùng chiều. <b>Không đánh</b>, chờ xu hướng rõ.'}
-  return{st,reason,shown,fresh,act,T,md,px,L}}
+  const{I,nC,C,G}=A,md=MODES[S.mode],T1=trade(C,md.ms),px=K[K.length-1].c,L=nC-1,fb=K[K.length-1],live=!fb.x&&fb.t>I.t[L],open=!shut(Date.now());
+  const T2=S.orb?A.OT:[],T=T1.concat(T2).sort((a,b)=>a.i-b.i);
+  const runs=T.filter(t=>t.out==='open');
+  const hitOf=t=>live?(t.d>0?(fb.l<=t.sl?'sl':fb.h>=t.tp?'tp':''):(fb.h>=t.sl?'sl':fb.l<=t.tp?'tp':'')):'';
+  const isFresh=t=>L-t.i===0&&!hitOf(t)&&Math.abs(t.d*(px-t.e))<=.3*t.risk&&t.d*(px-t.sl)>0&&open;
+  let st='wait',reason='',shown=null,fresh=false,act=null,pend=null;
+  /* lệnh chờ phiên Mỹ còn hiệu lực */
+  const g=S.orb&&G.length?G[G.length-1]:null;
+  if(g&&g.st==='pending'&&Date.now()<g.until){
+    if(live&&(fb.h>=g.buy||fb.l<=g.sell)&&!(fb.h>=g.buy&&fb.l<=g.sell)){const d=fb.h>=g.buy?1:-1,e=d>0?g.buy:g.sell,sl=d>0?g.lo:g.hi,risk=Math.abs(e-sl);
+      const t={k:'orb',i:L+1,sig:g.i,d,e,sl,tp:e+d*RR*risk,risk,s:null,p:A.orbP,out:'open',live:true};
+      if(Math.abs(d*(px-e))<=.3*risk&&d*(px-sl)>0&&open){act=t;fresh=true;st=d>0?'buy':'sell'}else act=t}
+    else pend=g}
+  if(!act){const f=runs.find(isFresh);if(f){act=f;fresh=true;st=f.d>0?'buy':'sell'}}
+  if(!act&&runs.length)act=runs[runs.length-1];
+  if(act)shown=act;
+  const nm=t=>t.d>0?'MUA':'BÁN';
+  if(fresh){const t=act;
+    reason=`<b>${nm(t)} ngay quanh giá ${P(t.e)}.</b> `+(t.k==='orb'?`Giá vừa phá ${t.d>0?'đỉnh':'đáy'} nến đầu phiên Mỹ.`:`Giá vừa phá ${t.d>0?'đỉnh':'đáy'} 12 giờ, đạt ${condTxt(t.s)}.`)+` Vào được khi giá còn trong khoảng ${P(t.e-.3*t.risk)} – ${P(t.e+.3*t.risk)}.`}
+  else if(pend){st='pend';const a=pend.buy-pend.hi;
+    reason=`<b>Đặt 2 lệnh chờ phiên Mỹ:</b> BUY STOP <b>${P(pend.buy)}</b> và SELL STOP <b>${P(pend.sell)}</b>. Lệnh nào khớp trước thì huỷ lệnh kia. Hiệu lực đến ${hm(pend.until)}.`+(act?` Đang có lệnh ${nm(act)} (${kname(act)}) chạy.`:'')}
+  else if(act){const t=act,mv=t.d*(px-t.e),h=hitOf(t);
+    reason=h?`Lệnh ${nm(t)} (${kname(t)}) vừa chạm <b>${h==='tp'?'chốt lời':'cắt lỗ'}</b> trong nến đang chạy.`:L-t.i>0?`Lệnh ${nm(t)} (${kname(t)}) đang chạy (${sg(mv/t.risk,1)}R). <b>Không vào mới</b>; ai đã vào thì giữ theo SL/TP bên dưới.`:`Giá đã chạy ${sg(mv/t.risk,1)}R khỏi giá vào. <b>Không đuổi theo.</b>`}
+  else{const lastC=C.length&&C[C.length-1].i===L?C[C.length-1]:null;
+    if(lastC&&lastC.p!=null&&lastC.s<md.ms){shown=lastC;reason=`Có tín hiệu ${lastC.d>0?'mua':'bán'} phá ${lastC.d>0?'đỉnh':'đáy'} 12 giờ nhưng chỉ đạt <b>${condTxt(lastC.s)}</b> (khả năng ${pc(lastC.p)}), chưa đủ mức "${md.k}". <b>Bỏ qua.</b>`}
+    else{const d=trendAt(I,L);let a=-Infinity,b=Infinity;for(let k=Math.max(0,L-NB+1);k<=L;k++){a=Math.max(a,I.h[k]);b=Math.min(b,I.l[k])}
+      reason=(d?`Xu hướng <b>${d>0?'tăng':'giảm'}</b>. Chờ nến M15 đóng <b>${d>0?'trên':'dưới'} ${P(d>0?a:b)}</b> (${d>0?'đỉnh':'đáy'} 12 giờ) để ${d>0?'MUA':'BÁN'}.`:'Xu hướng chưa rõ, chiến lược phá 12 giờ đứng ngoài.')+
+        (S.orb?` Phiên Mỹ: lúc ${hm(nextOrb())} app sẽ báo 2 lệnh chờ.`:'')}}
+  return{st,reason,shown,fresh,act,pend,T,T1,T2,md,px,L}}
+function nextOrb(){const now=Date.now();let d=new Date(now);d.setUTCHours(ORBH,15,0,0);let t=d.getTime();if(t<=now)t+=864e5;for(let k=0;k<4&&shut(t-M15);k++)t+=864e5;return t}
 
 function render(){
   if(!K.length||!A)return;const{I}=A,cu=current(),px=cu.px;
   const last=K[K.length-1],ref=K.find(b=>b.t>=last.t-864e5)||K[0],ch=px-ref.o;
   $('px').textContent=P(px);$('chg').textContent=sg(ch)+' ('+sg(ch/ref.o*100)+'%) 24 giờ';
-  document.title=(cu.st==='buy'?'MUA · ':cu.st==='sell'?'BÁN · ':'')+P(px)+' · Vàng M15';
+  document.title=(cu.st==='buy'?'MUA · ':cu.st==='sell'?'BÁN · ':cu.st==='pend'?'LỆNH CHỜ · ':'')+P(px)+' · Vàng M15';
   status();
   $('decT').textContent='Nến M15 đóng lúc '+hm(I.t[A.nC-1]+M15);
-  for(const[id,k]of[['tBuy','buy'],['tWait','wait'],['tSell','sell']])$(id).classList.toggle('on',cu.st===k);
+  $('tBuy').classList.toggle('on',cu.st==='buy');$('tSell').classList.toggle('on',cu.st==='sell');
+  const w=$('tWait');w.classList.toggle('on',cu.st==='wait'||cu.st==='pend');w.classList.toggle('pend',cu.st==='pend');w.textContent=cu.st==='pend'?'LỆNH CHỜ':'ĐỨNG NGOÀI';
   $('why').innerHTML=cu.reason;
   /* xác suất */
-  const t=cu.shown,p=t&&t.p!=null?t.p:null,be=A.be,md=A.modes[S.mode];
+  const t=cu.shown,p=cu.pend&&!cu.fresh?A.orbP:t&&t.p!=null?t.p:null,be=A.be,md=A.modes[S.mode];
   $('pBig').textContent=p==null?'—':pc(p);$('pBig').style.color=p==null?'':p>=be+.05?'var(--buy)':p<be?'var(--sell)':'';
-  $('pLab').textContent=p==null?'chưa có tín hiệu để chấm':'khả năng chạm chốt lời trước cắt lỗ'+(t!==cu.act?' của tín hiệu vừa bỏ qua':cu.fresh?'':', tính lúc phát tín hiệu');
+  $('pLab').textContent=p==null?'chưa có tín hiệu để chấm':cu.pend&&!cu.fresh?'khả năng thắng của lệnh chờ phiên Mỹ, theo các phiên trước':'khả năng chạm chốt lời trước cắt lỗ'+(t!==cu.act?' của tín hiệu vừa bỏ qua':cu.fresh?'':', tính lúc phát tín hiệu');
   const sc=$('scale');sc.style.setProperty('--be',be*100+'%');sc.style.setProperty('--th',(be+.05)*100+'%');
   sc.innerHTML='<div class="track"></div>'+[0,25,50,75,100].map(v=>`<i class="tk" style="left:${v}%"></i>`).join('')+`<i class="thl" style="left:${be*100}%"></i>`+(p==null?'':`<i class="ptr" style="left:${Math.min(100,Math.max(0,p*100))}%"></i>`);
   $('slab').innerHTML=`<span class="l" style="left:0">0%</span><span style="left:${be*100}%">hoà vốn ${pc(be)}</span><span class="r" style="left:100%">100%</span>`;
-  $('ev').innerHTML=A.scored<20?'Chưa đủ dữ liệu kiểm chứng.':`Con số này là tỷ lệ chạm TP thực tế của các tín hiệu cũ cùng ${t?condTxt(t.s):'số điều kiện'}. Mức lọc "${MODES[S.mode].k}" đã thắng <b>${md.n?pc(md.wr):'—'}</b> trên ${md.n} lệnh, trung bình <b class="${md.exp>=0?'pos':'neg'}">${sg(md.exp)}R</b> mỗi lệnh sau phí.`;
-  ticket(cu);checks(cu);const sk=S.mode+'|'+S.bal+'|'+S.risk;if(A!==stA||sk!==stK){strategy();stA=A;stK=sk}hist(cu);draw(cu);
-  $('setSum').textContent='Vốn '+usd(S.bal)+' · rủi ro '+S.risk+'%';
+  const isO=(t&&t.k==='orb')||(cu.pend&&!cu.fresh);
+  $('ev').innerHTML=A.scored<20?'Chưa đủ dữ liệu kiểm chứng.':isO?`Con số này là tỷ lệ chạm TP thực tế của các lệnh phiên Mỹ trước đây: thắng <b>${pc(A.orbS.wr)}</b> trên ${A.orbS.n} lệnh, trung bình <b class="${A.orbS.exp>=0?'pos':'neg'}">${sg(A.orbS.exp)}R</b> mỗi lệnh sau phí.`:`Con số này là tỷ lệ chạm TP thực tế của các tín hiệu cũ cùng ${t?condTxt(t.s):'số điều kiện'}. Mức "${MODES[S.mode].k}" đã thắng <b>${md.n?pc(md.wr):'—'}</b> trên ${md.n} lệnh, trung bình <b class="${md.exp>=0?'pos':'neg'}">${sg(md.exp)}R</b> mỗi lệnh sau phí.`;
+  ticket(cu);checks(cu);capital();const sk=S.mode+'|'+S.bal+'|'+S.risk+'|'+S.orb;if(A!==stA||sk!==stK){strategy();stA=A;stK=sk}hist(cu);draw(cu);
+  $('setSum').textContent='Spread '+S.spread+' · chênh giá '+S.off;
   const d0=new Date(K[0].t);
   $('srcLine').innerHTML=demo?'<b>Nguồn giá:</b> dữ liệu mẫu tự tạo.':'<b>Nguồn giá:</b> '+esc(src.name)+'. Dữ liệu từ '+dm(K[0].t)+'/'+d0.getFullYear()+', '+K.length.toLocaleString('vi-VN')+' nến M15. '+(oErr?esc(oErr)+' Đang dùng Binance thay thế. ':'')+(src.key==='px'?'<b>Đang dùng nguồn dự phòng PAXG, giá có thể lệch XAU/USD.</b> ':'')+(src.key!=='oa'?'Giá có thể lệch vài giá so với sàn của bạn; chỉnh ô “Chênh giá với sàn” trong Cài đặt.':'');
 }
-function ticket(cu){const t=cu.act||null,I=A.I;
+function legRow(lab,e,sl,tp,d){const rd=Math.abs(e-sl)+S.spread,L=lotsFor(rd);
+  return `<div class="row"><span class="k">${lab}</span><span class="v num">${P(e)}<small class="m">SL ${P(sl)} · TP ${P(tp)} · ${L.toFixed(2)} lot</small></span></div>`}
+function ticket(cu){const I=A.I;
+  if(cu.pend&&!cu.fresh){const g=cu.pend,rb=g.buy-g.lo,rs=g.hi-g.sell;
+    $('tkT').textContent='Lệnh chờ phiên Mỹ';$('tkS').textContent='nến '+hm(I.t[g.i])+'–'+hm(I.t[g.i]+M15);
+    $('tk').innerHTML=legRow('BUY STOP',g.buy,g.lo,g.buy+RR*rb,1)+legRow('SELL STOP',g.sell,g.hi,g.sell-RR*rs,-1)+
+      `<div class="row"><span class="k">Tỷ lệ R:R</span><span class="v">1 : 2</span></div><div class="row"><span class="k">Huỷ nếu chưa khớp</span><span class="v num" style="font-size:17px">${hm(g.until)}</span></div>
+      <p class="note">Lệnh nào khớp trước thì huỷ lệnh còn lại ngay. Rủi ro mỗi lệnh ${usd(riskUSD())}.</p>`;return}
+  const t=cu.act;
   if(!t){$('tkT').textContent='Phiếu lệnh';$('tkS').textContent='';$('tk').innerHTML='<p class="empty">Chưa có lệnh. Khi app báo MUA hoặc BÁN, giá vào, cắt lỗ, chốt lời và khối lượng hiện ở đây.</p>';return}
   /* Khối lượng tính theo khoảng cách từ giá vào thực tế tới SL, cộng spread */
   const ref=cu.fresh?cu.px:t.e,rd=Math.abs(ref-t.sl)+S.spread,L=lotsFor(rd),loss=L*rd*S.cs,win=L*Math.max(0,Math.abs(t.tp-ref)-S.spread)*S.cs,mv=t.d*(cu.px-t.e),u=L*mv*S.cs,over=loss>riskUSD()*1.05;
-  let tt=I.t[t.i],k=0;while(k<TS){tt+=M15;if(!shut(tt))k++}const tEnd=tt+M15;
-  $('tkT').textContent=(t.d>0?'MUA':'BÁN')+' XAU/USD';$('tkS').textContent='lúc '+hm(closeT(I,t))+' · '+ago(closeT(I,t));
+  const tsN=t.k==='orb'?ORBTS:TS;let tt=t.live?I.t[A.nC-1]+M15:I.t[t.i],k=0;while(k<tsN){tt+=M15;if(!shut(tt))k++}const tEnd=tt+M15;
+  $('tkT').textContent=(t.d>0?'MUA':'BÁN')+' XAU/USD';$('tkS').textContent=t.live?'vừa khớp':'lúc '+hm(closeT(I,t))+' · '+ago(closeT(I,t));
   $('tk').innerHTML=`
     <div class="row"><span class="k">Giá vào</span><span class="v num">${P(t.e)}</span></div>
     <div class="row"><span class="k">Cắt lỗ (SL)</span><span class="v num neg">${P(t.sl)}<small>${t.risk.toFixed(2)} giá · ${U(-loss)}</small></span></div>
     <div class="row"><span class="k">Chốt lời (TP)</span><span class="v num pos">${P(t.tp)}<small>${(t.risk*RR).toFixed(2)} giá · ${U(win)}</small></span></div>
     <div class="row"><span class="k">Tỷ lệ R:R</span><span class="v">1 : 2</span></div>
     <div class="row"><span class="k">Khối lượng</span><span class="v num">${L.toFixed(2)} lot<small class="${over?'neg':'m'}">${over?'0,01 lot vẫn vượt mức rủi ro '+usd(riskUSD()):'rủi ro '+S.risk+'% vốn = '+usd(riskUSD())}</small></span></div>
-    <div class="row"><span class="k">Đóng nếu chưa chạm</span><span class="v num" style="font-size:17px">${hm(tEnd)} · ${dm(tEnd)}<small class="m">sau 64 nến M15</small></span></div>
+    <div class="row"><span class="k">Đóng nếu chưa chạm</span><span class="v num" style="font-size:17px">${hm(tEnd)} · ${dm(tEnd)}<small class="m">sau ${tsN} nến M15</small></span></div>
     <div class="live ${u<0?'neg':'pos'}"><span>${u<0?'Đang lỗ':'Đang lời'} (nếu đã vào)</span><b class="num">${U(u)}</b><span class="num">${sg(mv/t.risk,2)}R</span></div>`}
-function checks(cu){const{I}=A,t=cu.shown,i=t?t.i:A.nC-1,d=t?t.d:Math.sign(I.e50[i]-I.e200[i]),sc=d?scoreOf(I,i,d):{f:[false,false,false],cl:0,sl8:0};
+function capital(){const R=riskUSD(),c=A.combo[S.mode],m=S.orb?c:A.modes[S.mode],pm=m.pw*52/12,mo=m.exp*pm*R;
+  $('capS').textContent=MODES[S.mode].k+(S.orb?' + phiên Mỹ':'');
+  $('capFigs').innerHTML=`
+    <div><span>Rủi ro mỗi lệnh</span><b class="num neg">${U(-R)}</b><small>${V(-R)}</small></div>
+    <div><span>Lời khi chạm TP</span><b class="num pos">${U(R*RR)}</b><small>${V(R*RR)}</small></div>
+    <div><span>Ước tính mỗi tháng</span><b class="num ${mo>=0?'pos':'neg'}">${U(mo)}</b><small>${sg(mo/S.bal*100,1)}% vốn · khoảng ${Math.round(pm)} lệnh</small></div>
+    <div><span>Sụt giảm lớn nhất từng gặp</span><b class="num neg">${U(-m.dd*R)}</b><small>${(m.dd*R/S.bal*100).toFixed(1)}% vốn · thua liền ${m.ls} lệnh</small></div>`;
+  $('capNote').textContent=`Tính theo kết quả ${m.n} lệnh trong dữ liệu đang xem (thắng ${pc(m.wr)}, ${sg(m.exp)}R mỗi lệnh). Tháng tới có thể khác, kể cả lỗ.`;
+  if(document.activeElement!==$('c-bal'))$('c-bal').value=S.bal;if(document.activeElement!==$('c-risk'))$('c-risk').value=S.risk}
+function checks(cu){const{I}=A,t=cu.shown;
+  if((t&&t.k==='orb')||(cu.pend&&!cu.fresh)){const g=t&&t.k==='orb'?A.G.find(x=>x.i===t.sig)||cu.pend:cu.pend;
+    $('ckT').textContent='Lệnh phiên Mỹ';
+    $('chk').innerHTML=[[true,'Nến đầu phiên Mỹ: '+(g?P(g.lo)+' – '+P(g.hi):'—'),'nến 20:00–20:15 giờ Việt Nam (13:00 UTC)'],[!!(t&&t.k==='orb'),t&&t.k==='orb'?'Đã khớp '+(t.d>0?'BUY STOP':'SELL STOP'):'Chưa khớp','lệnh nào khớp trước thì huỷ lệnh kia'],[true,'SL ở cạnh đối diện của nến','TP = 2 × SL']].map(([ok,a,b])=>`<li><i class="${ok?'y':'n'}">${ok?'✓':'–'}</i><span>${a}<small>${b}</small></span></li>`).join('');return}
+  const i=t?t.i:A.nC-1,d=t?t.d:Math.sign(I.e50[i]-I.e200[i]),sc=d?scoreOf(I,i,d):{f:[false,false,false],cl:0,sl8:0};
   $('ckT').textContent=t?'Vì sao có tín hiệu '+(t.d>0?'mua':'bán')+' này':'Điều kiện thị trường lúc này';
-  const dir=d>0?'tăng':'giảm';
   const it=[[!!d,'EMA50 '+(I.e50[i]>I.e200[i]?'trên':'dưới')+' EMA200','xu hướng chính trên M15'],
     [!!d&&I.h1[i]===d,'Khung H1 '+(I.h1[i]>0?'tăng':I.h1[i]<0?'giảm':'đi ngang')+(d&&I.h1[i]===d?', cùng chiều':', chưa cùng chiều'),'giá H1 so với EMA50 H1 và độ dốc'],
     [!!t,t?(t.d>0?'Nến đóng trên đỉnh 12 giờ':'Nến đóng dưới đáy 12 giờ'):'Chưa phá đỉnh/đáy 12 giờ','điểm kích hoạt lệnh'],
@@ -452,47 +540,47 @@ function checks(cu){const{I}=A,t=cu.shown,i=t?t.i:A.nC-1,d=t?t.d:Math.sign(I.e50
     [sc.f[1],'ADX '+I.adx[i].toFixed(0)+(sc.f[1]?', xu hướng có lực':', lực yếu'),'điều kiện lọc 2: từ 24 trở lên'],
     [sc.f[2],t?(sc.f[2]?'Nến phá chưa cạn sức':'Nến đóng sát '+(d>0?'đỉnh':'đáy')+', dễ hụt hơi'):'Vị trí đóng cửa của nến','điều kiện lọc 3: đóng dưới 90% thân nến']];
   $('chk').innerHTML=it.map(([ok,a,b])=>`<li><i class="${ok?'y':'n'}">${ok?'✓':'–'}</i><span>${a}<small>${b}</small></span></li>`).join('')}
-function strategy(){const ms=A.modes;
-  $('modes').innerHTML=MODES.map((m,k)=>`<button type="button" class="mode" data-m="${k}" aria-pressed="${k===S.mode}"><b>${m.k}</b><span>${m.d}</span><strong class="num">${ms[k].n?pc(ms[k].wr):'—'}</strong><span>thắng · ${ms[k].pw.toFixed(1)} lệnh/tuần</span></button>`).join('');
-  const md=ms[S.mode];
-  let h=`<div class="figs">
-    <div><span>Tỷ lệ thắng</span><b class="num">${md.n?pc(md.wr):'—'}</b><small>${md.n} lệnh trong dữ liệu</small></div>
-    <div><span>Lời trung bình</span><b class="num ${md.exp>=0?'pos':'neg'}">${sg(md.exp)}R</b><small>mỗi lệnh, sau spread</small></div>
-    <div><span>Hệ số lợi nhuận</span><b class="num">${md.pf.toFixed(2)}</b><small>tổng lời / tổng lỗ</small></div>
-    <div><span>Sụt giảm lớn nhất</span><b class="num">${md.dd.toFixed(1)}R</b><small>${usd(md.dd*riskUSD())} với rủi ro ${S.risk}%</small></div>
-    <div><span>Thua liên tiếp dài nhất</span><b class="num">${md.ls} lệnh</b><small>chuẩn bị tâm lý cho chuỗi này</small></div>
-    <div><span>Tổng cả kỳ</span><b class="num ${md.tot>=0?'pos':'neg'}">${sg(md.tot,1)}R</b><small>${U(md.tot*riskUSD())}</small></div>
+function strategy(){const ms=A.modes,o=A.orbS,m=S.orb?A.combo[S.mode]:ms[S.mode];
+  $('modes').innerHTML=MODES.map((x,k)=>`<button type="button" class="mode" data-m="${k}" aria-pressed="${k===S.mode}"><b>${x.k}</b><span>${x.d}</span><strong class="num">${ms[k].n?pc(ms[k].wr):'—'}</strong><span>thắng · ${ms[k].pw.toFixed(1)} lệnh/tuần</span></button>`).join('');
+  $('orbRow').hidden=true;
+  let h=`<h3>${S.orb?'Tổng hợp: '+MODES[S.mode].k+' + phiên Mỹ':'Mức '+MODES[S.mode].k}</h3><div class="figs">
+    <div><span>Tỷ lệ thắng</span><b class="num">${m.n?pc(m.wr):'—'}</b><small>${m.n} lệnh trong dữ liệu</small></div>
+    <div><span>Lời trung bình</span><b class="num ${m.exp>=0?'pos':'neg'}">${sg(m.exp)}R</b><small>mỗi lệnh, sau spread</small></div>
+    <div><span>Số lệnh</span><b class="num">${m.pw.toFixed(1)}</b><small>mỗi tuần</small></div>
+    <div><span>Hệ số lợi nhuận</span><b class="num">${m.pf.toFixed(2)}</b><small>tổng lời / tổng lỗ</small></div>
+    <div><span>Sụt giảm lớn nhất</span><b class="num">${m.dd.toFixed(1)}R</b><small>thua liền tối đa ${m.ls} lệnh</small></div>
+    <div><span>Tổng cả kỳ</span><b class="num ${m.tot>=0?'pos':'neg'}">${sg(m.tot,1)}R</b><small>${U(m.tot*riskUSD())}</small></div>
   </div>`;
-  if(md.n&&md.exp<0)h+=`<p class="note" style="color:var(--sell)">Mức lọc này đang lỗ trong dữ liệu gần đây. Chọn mức khác hoặc đứng ngoài.</p>`;
-  else if(md.n<15)h+=`<p class="note">Ít lệnh nên con số dao động mạnh.</p>`;
-  h+=`<h3>Con số % có đáng tin không?</h3><p class="note" style="margin-top:4px">Thanh đậm là tỷ lệ thắng thực tế theo số điều kiện đạt được. Vạch cam là mức app đã báo trước khi biết kết quả. Hai thứ càng khớp thì con số càng đáng tin.</p><div class="cal">`+
-    A.bins.filter(b=>b.n).map(b=>`<div class="cr"><span>${b.g===1?'0–1 đk':b.g+' đk'}</span><span class="bar"><i style="width:${b.act*100}%"></i><u style="left:${b.avg*100}%"></u></span><span class="v num">${pc(b.act)} · ${b.n} lệnh</span></div>`).join('')+`</div>`;
-  h+=`<h3>Quy tắc</h3><ol class="rules"><li>Chỉ đánh thuận xu hướng: EMA50 so với EMA200 và khung H1 cùng chiều.</li><li>Vào lệnh khi nến M15 <b>đóng</b> vượt đỉnh (hoặc thủng đáy) của 12 giờ trước đó.</li><li>Lọc: EMA50 dốc mạnh, ADX từ 24, nến không đóng sát đỉnh/đáy. Mức "Chắc ăn" cần đủ cả 3.</li><li>SL = 1,5 ATR, TP = 2 × SL. Không dời SL ra xa. Quá 16 giờ chưa chạm thì đóng.</li><li>Giá chạy quá 0,3R khỏi giá vào thì không đuổi. Mỗi lúc chỉ một lệnh.</li></ol>`;
-  h+=`<p class="note">Chiến lược này được chọn sau khi thử 6 nhóm chiến lược trên 12 tháng giá XAUUSDT (12/2025–12/2026), trong đó 4 tháng cuối để riêng ra kiểm chứng. Ở 4 tháng kiểm chứng, mức "Chắc ăn" thắng 51% trên 65 lệnh. Các con số phía trên được app tự tính lại trên dữ liệu bạn đang xem.</p>`;
+  if(m.n&&m.exp<0)h+=`<p class="note" style="color:var(--sell)">Lựa chọn này đang lỗ trong dữ liệu gần đây. Chọn mức khác hoặc đứng ngoài.</p>`;
+  h+=`<h3>Con số % có đáng tin không?</h3><p class="note" style="margin-top:4px">Thanh đậm là tỷ lệ thắng thực tế. Vạch cam là mức app đã báo trước khi biết kết quả. Hai thứ càng khớp thì con số càng đáng tin.</p><div class="cal">`+
+    A.bins.filter(b=>b.n).map(b=>`<div class="cr"><span>${b.lab}</span><span class="bar"><i style="width:${b.act*100}%"></i><u style="left:${b.avg*100}%"></u></span><span class="v num">${pc(b.act)} · ${b.n} lệnh</span></div>`).join('')+`</div>`;
+  h+=`<h3>Quy tắc</h3><ol class="rules"><li>Chỉ thuận xu hướng: EMA50/EMA200 và khung H1 cùng chiều.</li><li>Vào khi nến M15 <b>đóng</b> vượt đỉnh hoặc thủng đáy 12 giờ. SL 1,5 ATR.</li><li>Lọc: EMA50 dốc mạnh, ADX từ 24, nến không đóng sát đỉnh/đáy. Mức "Chắc ăn" cần đủ cả 3.</li><li>TP luôn bằng 2 × SL. Không dời SL ra xa.</li><li>Giá chạy quá 0,3R khỏi giá vào thì không đuổi.</li></ol>`;
+  h+=`<p class="note">Chiến lược này được chọn sau khi thử hơn 10 nhóm chiến lược, đánh ngược 8 kiểu vào lệnh phổ biến, và một mô hình AI học trên hơn 40 đặc trưng giá và dòng lệnh, tất cả trên 12 tháng giá XAUUSDT (12/2025–12/2026) và kiểm bằng nến 1 phút. Các kiểu SL ngắn theo hành động giá (quét thanh khoản, FVG, hồi 50%) chỉ thắng 29–35%. Đánh ngược đám đông cũng chỉ hoà vốn (33–35%). Mô hình AI không tìm ra lợi thế ổn định. Phá biên độ đầu phiên Mỹ chỉ thắng 33%. Chỉ có phá đỉnh/đáy 12 giờ thuận xu hướng giữ được lời ở cả giai đoạn chọn lẫn giai đoạn kiểm chứng. Các con số phía trên được app tự tính lại trên dữ liệu bạn đang xem.</p>`;
   $('stBody').innerHTML=h}
-function hist(cu){const rows=cu.T.slice(-12).reverse(),R=riskUSD(),I=A.I;
-  $('hT').textContent='Tín hiệu gần đây · '+MODES[S.mode].k;
-  $('hist').innerHTML=rows.length?rows.map(x=>{const r=x.out==='open'?x.d*(cu.px-x.e)/x.risk:x.r,lab=x.out==='tp'?'Chạm TP':x.out==='sl'?'Chạm SL':x.out==='to'?'Hết 16 giờ':'Đang chạy';
-    return `<li><span class="chip ${x.d>0?'buy':'sell'}">${x.d>0?'MUA':'BÁN'}</span><span class="ht num">${dm(closeT(I,x))} · ${hm(closeT(I,x))}<small>Vào ${P(x.e)} · ${condTxt(x.s)} · ${pc(x.p)}</small></span><span class="hr num ${x.out==='open'?'':r<0?'neg':'pos'}">${sg(r,2)}R<small>${lab} · ${U(r*R)}</small></span></li>`}).join('')
-    :'<li class="empty" style="display:block">Chưa có tín hiệu nào trong dữ liệu gần đây.</li>'}
+function hist(cu){const rows=cu.T.slice(-14).reverse(),R=riskUSD(),I=A.I;
+  $('hT').textContent='Lệnh gần đây';
+  $('hist').innerHTML=rows.length?rows.map(x=>{const r=x.out==='open'?x.d*(cu.px-x.e)/x.risk:x.r,lab=x.out==='tp'?'Chạm TP':x.out==='sl'?'Chạm SL':x.out==='to'?'Hết giờ':'Đang chạy';
+    return `<li><span class="chip ${x.d>0?'buy':'sell'}">${x.d>0?'MUA':'BÁN'}</span><span class="ht num">${dm(closeT(I,x))} · ${hm(closeT(I,x))}${x.k==='orb'?'<span class="tag">Phiên Mỹ</span>':''}<small>Vào ${P(x.e)}${x.s!=null?' · '+condTxt(x.s):''}${x.p!=null?' · '+pc(x.p):''}</small></span><span class="hr num ${x.out==='open'?'':r<0?'neg':'pos'}">${sg(r,2)}R<small>${lab} · ${U(r*R)}</small></span></li>`}).join('')
+    :'<li class="empty" style="display:block">Chưa có lệnh nào trong dữ liệu gần đây.</li>'}
 
 function ticks(lo,hi,n){const raw=(hi-lo)/n,p=10**Math.floor(Math.log10(raw)),m=raw/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,o=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)o.push(v);return o}
 const fig=$('fig');let lastCu=null;
 function draw(cu){cu=cu||lastCu;lastCu=cu;if(!A||!cu)return;const W=fig.clientWidth,H=fig.clientHeight;if(W<80)return;
-  const I=A.I,RM=96,BM=24,TM=10,cw=W<520?7:9,n=Math.min(K.length,Math.max(30,Math.floor((W-RM)/cw))),s0=K.length-n,st=(W-RM)/n,PW=W-RM,px=cu.px,yB=H-BM,o=cu.act;
+  const I=A.I,RM=96,BM=24,TM=10,cw=W<520?7:9,n=Math.min(K.length,Math.max(30,Math.floor((W-RM)/cw))),s0=K.length-n,st=(W-RM)/n,PW=W-RM,px=cu.px,yB=H-BM,o=cu.act,pe=cu.pend&&!cu.fresh?cu.pend:null;
   let hi=-Infinity,lo=Infinity;for(let i=s0;i<K.length;i++){hi=Math.max(hi,K[i].h,I.e50[i]);lo=Math.min(lo,K[i].l,I.e50[i])}
   if(o){hi=Math.max(hi,o.sl,o.tp);lo=Math.min(lo,o.sl,o.tp)}
+  if(pe){hi=Math.max(hi,pe.buy);lo=Math.min(lo,pe.sell)}
   const pd=(hi-lo)*.06;hi+=pd;lo-=pd;
   const y=v=>TM+(hi-v)/(hi-lo)*(yB-TM),x=i=>(i-s0+.5)*st;let g='';
-  if(o){const x0=Math.max(0,x(o.i));g+=`<rect x="${x0}" y="${Math.min(y(o.e),y(o.tp))}" width="${PW-x0}" height="${Math.abs(y(o.tp)-y(o.e))}" class="zt"/><rect x="${x0}" y="${Math.min(y(o.e),y(o.sl))}" width="${PW-x0}" height="${Math.abs(y(o.sl)-y(o.e))}" class="zs"/>`}
-  const tags=o?[[o.tp,'TP','tp'],[o.e,'Vào','en'],[o.sl,'SL','sl']]:[];tags.push([px,'','now']);
+  const ox=o?Math.max(0,Math.min(PW,x(o.i))):0;
+  if(o){g+=`<rect x="${ox}" y="${Math.min(y(o.e),y(o.tp))}" width="${PW-ox}" height="${Math.abs(y(o.tp)-y(o.e))}" class="zt"/><rect x="${ox}" y="${Math.min(y(o.e),y(o.sl))}" width="${PW-ox}" height="${Math.abs(y(o.sl)-y(o.e))}" class="zs"/>`}
+  const tags=o?[[o.tp,'TP','tp'],[o.e,'Vào','en'],[o.sl,'SL','sl']]:pe?[[pe.buy,'Buy','tp'],[pe.sell,'Sell','sl']]:[];tags.push([px,'','now']);
   const tg=tags.map(([v,l,c])=>({v,l,c,y:y(v)})).sort((a,b)=>a.y-b.y);
   for(let k=1;k<tg.length;k++)if(tg[k].y-tg[k-1].y<21)tg[k].y=tg[k-1].y+21;
   const ov=tg.length?Math.max(0,tg[tg.length-1].y+11-(yB+8)):0,tagY=tg.map(q=>q.y-ov);
   for(const v of ticks(lo+S.off,hi+S.off,5)){const yy=y(v-S.off);g+=`<line x1="0" x2="${PW}" y1="${yy}" y2="${yy}" class="gl"/>`+(tagY.some(q=>Math.abs(q-yy)<14)?'':`<text x="${PW+8}" y="${yy+4}" class="ax">${v.toLocaleString('en-US',{maximumFractionDigits:2})}</text>`)}
   const every=Math.max(1,Math.round(84/st));
   for(let i=K.length-1-Math.floor(every/2);i>=s0;i-=every){if(x(i)<20)break;const tt=K[i].t,d=new Date(tt);g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" class="ax">${d.getHours()===0&&d.getMinutes()===0?dm(tt):hm(tt)}</text>`}
-  /* kênh đỉnh/đáy 12 giờ */
   const ch=(a)=>{let p='';for(let i=s0;i<K.length;i++){const v=a[i];if(!isFinite(v))continue;const yy=y(v);if(yy>=TM&&yy<=yB)p+=x(i).toFixed(1)+','+yy.toFixed(1)+' '}return p?`<polyline points="${p}" class="dc"/>`:''};
   g+=ch(I.hh)+ch(I.ll);
   const bw=Math.max(1,st*.62);
@@ -500,20 +588,20 @@ function draw(cu){cu=cu||lastCu;lastCu=cu;if(!A||!cu)return;const W=fig.clientWi
   const pl=(a,cls)=>{let p='';for(let i=s0;i<K.length;i++){const yy=y(a[i]);if(yy>=TM&&yy<=yB)p+=x(i).toFixed(1)+','+yy.toFixed(1)+' '}return p?`<polyline points="${p}" class="${cls}"/>`:''};
   g+=pl(I.e200,'e1')+pl(I.e50,'e0');
   for(const t of cu.T){if(t.i<s0)continue;const cx=x(t.i),b=K[t.i];g+=t.d>0?`<path d="M${cx} ${y(b.l)+6}l5.5 9h-11z" class="mb"/>`:`<path d="M${cx} ${y(b.h)-6}l5.5 -9h-11z" class="ms"/>`}
-  tags.forEach(([v,,c])=>{g+=`<line x1="${c==='now'||!o?0:Math.max(0,x(o.i))}" x2="${PW}" y1="${y(v)}" y2="${y(v)}" class="l-${c}"/>`});
+  tags.forEach(([v,,c])=>{g+=`<line x1="${c==='now'||!o?0:ox}" x2="${PW}" y1="${y(v)}" y2="${y(v)}" class="l-${c}"/>`});
   tg.forEach(q=>{const yy=q.y-ov;g+=`<rect x="${PW+3}" y="${yy-10}" width="${RM-4}" height="20" rx="5" class="t-${q.c}"/><text x="${PW+3+(RM-4)/2}" y="${yy+4}" text-anchor="middle" class="tt-${q.c}">${q.l?q.l+' ':''}${P(q.v)}</text>`});
   fig.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Biểu đồ nến vàng M15">${g}</svg>`}
 const figRO=new ResizeObserver(()=>draw());figRO.observe(fig);
 
 function beep(){if(!ac)return;try{const t0=ac.currentTime;[880,1320].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+i*.18);g.gain.exponentialRampToValueAtTime(.25,t0+i*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+i*.18+.16);o.connect(g).connect(ac.destination);o.start(t0+i*.18);o.stop(t0+i*.18+.17)})}catch(e){}}
-function alertNew(first){const cu=current(),k=cu.act?cu.act.i+'|'+cu.act.d:'';
-  if(!first&&k&&k!==lastSig&&cu.fresh){const d=$('dec');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}if(S.snd)beep()}
-  lastSig=k}
+function alertNew(first){const cu=current(),k=cu.fresh&&cu.act?cu.act.k+cu.act.i+'|'+cu.act.d:cu.pend?'pend'+cu.pend.i:'';
+  if(!first&&k&&k!==lastSig){const d=$('dec');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}if(S.snd)beep()}
+  if(k)lastSig=k}
 /* Phân tích lại khi có nến M15 mới đóng, hoặc khi giá trị nến vừa đóng được sàn chốt lại */
 function rebuild(first){const nC=K.length&&!K[K.length-1].x?K.length-1:K.length,lc=nC?K[nC-1]:null,key=nC+'|'+(lc?[lc.t,lc.c,lc.h,lc.l].join(','):'');
-  if(!A||key!==lastAK||first){A=analyze(K,S.spread);lastAK=key;alertNew(first)}
+  if(!A||key!==lastAK||first){A=analyze(K,S.spread);lastAK=key}
   else{A.I=ind(K)}
-  render()}
+  alertNew(first);render()}
 function merge(rows){rows=rows.filter(b=>isFinite(b.t)&&isFinite(b.c)&&!shut(b.t));
   for(const b of rows){let j=K.length-1;while(j>=0&&K[j].t>b.t)j--;if(j>=0&&K[j].t===b.t)K[j]=b;else if(b.t>K[K.length-1].t)K.push(b)}}
 function showErr(){$('loadBox').hidden=true;
@@ -534,9 +622,11 @@ async function poll(){if(busy||demo||!K.length)return;busy=true;
   try{merge(await getRecent());lost=false;upd=Date.now();rebuild(false)}
   catch(e){lost=true;status()}busy=false}
 
-/* ===================== CÀI ĐẶT ===================== */
-$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=+b.dataset.m;save();lastSig='';alertNew(true);render()});
-const NUM=[['bal','Vốn tài khoản','USD',1],['risk','Rủi ro mỗi lệnh','% vốn, nên 0,5–1%',.1],['cs','1 lot bằng','oz, đa số sàn là 100',1],['spread','Spread + trượt giá','tính bằng giá, ví dụ 0,35',.05],['off','Chênh giá với sàn','cộng vào mọi giá hiển thị',.01]];
+/* ===================== VỐN VÀ CÀI ĐẶT ===================== */
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mode=+b.dataset.m;save();lastSig='';render()});
+$('orbRow').addEventListener('click',e=>{if(!e.target.closest('#orbT'))return;S.orb=!S.orb;save();lastSig='';render()});
+for(const[id,k,min]of[['c-bal','bal',1],['c-risk','risk',.01]])$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v)||v<min||(k==='risk'&&v>20))return;S[k]=v;save();if(A)render()});
+const NUM=[['cs','1 lot bằng','oz, đa số sàn là 100',1],['spread','Spread + trượt giá','tính bằng giá, ví dụ 0,35',.05],['off','Chênh giá với sàn','cộng vào mọi giá hiển thị',.01],['vnd','Tỷ giá','đồng cho 1 USD',100]];
 $('set').innerHTML=NUM.map(([k,l,u,st])=>`<label for="f-${k}">${l}<span>${u}</span></label><input id="f-${k}" type="number" inputmode="decimal" step="${st}" value="${S[k]}">`).join('')+
   `<label for="f-days">Dữ liệu phân tích<span>dài hơn thì con số % đáng tin hơn</span></label><select id="f-days"><option value="120">4 tháng</option><option value="180">6 tháng</option><option value="365">12 tháng</option></select>
    <h4>Nguồn OANDA (giá XAU/USD giao ngay, không bắt buộc)</h4>
@@ -544,7 +634,7 @@ $('set').innerHTML=NUM.map(([k,l,u,st])=>`<label for="f-${k}">${l}<span>${u}</sp
    <label for="f-tok" class="wide">Mã API OANDA<span>Lấy trong tài khoản OANDA, mục Manage API Access. Chỉ lưu trên máy này. Để trống thì dùng Binance.</span></label>
    <input id="f-tok" class="wide" type="password" autocomplete="off" spellcheck="false" placeholder="Dán mã vào đây">`;
 $('f-days').value=S.days;$('f-env').value=S.env;$('f-tok').value=S.tok;
-NUM.forEach(([k])=>$('f-'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v)||(k!=='off'&&v<0)||((k==='bal'||k==='risk'||k==='cs')&&v<=0))return;S[k]=v;save();
+NUM.forEach(([k])=>$('f-'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v)||(k!=='off'&&v<0)||((k==='cs'||k==='vnd')&&v<=0))return;S[k]=v;save();
   if(!K.length)return;if(k==='spread'){clearTimeout(spT);spT=setTimeout(()=>{A=null;rebuild(true)},600)}else render()}));
 $('f-days').addEventListener('change',e=>{S.days=+e.target.value;save();if(demo)startDemo();else full()});
 $('f-env').addEventListener('change',e=>{S.env=e.target.value;save();if(S.tok.trim()&&!demo)full()});
@@ -555,7 +645,8 @@ $('snd').onclick=()=>{S.snd=!S.snd;save();sndUI();if(S.snd){try{ac=ac||new(windo
 document.addEventListener('pointerdown',()=>{if(S.snd&&!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#141517';x.fillRect(0,0,180,180);x.fillStyle='#ff4f00';x.fillRect(24,118,132,10);x.fillStyle='#e9eaec';x.font='800 64px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Au',90,80);const u=c.toDataURL('image/png');$('ico').href=u;$('fav').href=u}catch(e){}
 
-window.VANG={ind,cands,resolve,walk,trade,stats,analyze,makeDemo,shut,get A(){return A},get K(){return K}};
+$('c-bal').value=S.bal;$('c-risk').value=S.risk;
+window.VANG={ind,cands,resolve,orbs,walk,walkOrb,trade,stats,analyze,makeDemo,shut,get A(){return A},get K(){return K}};
 sndUI();full();
 setInterval(()=>{if(document.hidden)return;if(demo){render();return}poll()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&K.length)poll()});
