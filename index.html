@@ -173,6 +173,13 @@ details[open] summary::after{content:"−"}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.warn4{margin-top:10px;font-size:13px;font-weight:600;color:var(--sell)}
+.v4{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
+.v4 th{font-size:12px;color:var(--mut);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.v4 td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
+.v4 td small{display:block;font-size:12px;font-weight:600}
+.v4 th:first-child,.v4 td:first-child{text-align:left;color:var(--ink);white-space:normal}
+.v4 tr.cur td:first-child{color:var(--acc)}
 .foot{border-top:1px solid var(--line);padding:18px 0 28px;display:grid;gap:8px;font-size:13px;color:var(--mut);max-width:820px}
 .foot b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -199,6 +206,7 @@ details[open] summary::after{content:"−"}
         <div class="tile sell" id="tSell">BÁN</div>
       </div>
       <p class="why" id="why">Đang tải dữ liệu giá vàng 15 phút…</p>
+      <p class="warn4">Kiểm chứng 4 năm (2023–2026): chưa chiến lược nào trong app có lời ổn định qua mọi năm. Chỉ dùng tài khoản demo.</p>
       <div id="loadBox"><div class="prog"><i id="progBar"></i></div><p class="note" id="progTxt">Đang tải lịch sử giá để phân tích…</p></div>
     </section>
 
@@ -290,6 +298,9 @@ const save=()=>{try{localStorage.setItem('vang_m15_v3',JSON.stringify(S))}catch(
 const inClaude=typeof window.claude!=='undefined'||/claude\.(ai|site)|claudeusercontent/.test(location.hostname);
 const MD=()=>STRATS[S.strat].modes[S.mode[S.strat]];
 if(S.smiSL!=='atr'&&S.smiSL!=='sw')S.smiSL='atr';
+const VAL4={brk:[['Nhiều lệnh',[[33.3,-.06],[33.5,-.04],[39.7,.15],[40.3,.19]]],['Cân bằng',[[30.1,-.14],[32.5,-.07],[36.8,.08],[42.3,.25]]],['Chắc ăn',[[28.7,-.19],[29.2,-.15],[35.9,.05],[46.8,.39]]]],
+  smi_atr:[['Gốc',[[31.4,-.24],[32.4,-.16],[35.5,-.01],[32.5,-.06]]],['Có lọc',[[29.2,-.28],[30.7,-.19],[38.1,.07],[34.9,.02]]]],
+  smi_sw:[['Gốc',[[28.5,-.16],[29.8,-.10],[32.1,-.02],[32.6,.01]]],['Có lọc',[[26.6,-.16],[28.4,-.09],[35.5,.09],[36.3,.12]]]]};
 const XK=()=>S.strat==='smi'?'smi_'+S.smiSL:'brk';
 const SLN={atr:'SL = 1 × ATR(8)',sw:'SL ngoài đáy/đỉnh 5 nến'};
 
@@ -524,7 +535,8 @@ function strategy(){const X=A[XK()],ms=X.modes,m=ms[S.mode[S.strat]];
   $('slrow').hidden=S.strat!=='smi';$('slrow').innerHTML=S.strat==='smi'?['atr','sw'].map(k=>{const q=A['smi_'+k].modes[S.mode.smi];return `<button type="button" class="mode" data-sl="${k}" aria-pressed="${k===S.smiSL}"><b>${SLN[k]}</b><strong class="num">${q.n?pc(q.wr):'—'}</strong><span>thắng · ${sg(q.exp)}R/lệnh</span></button>`}).join(''):'';
   $('modes').style.gridTemplateColumns=`repeat(${ms.length},minmax(0,1fr))`;
   $('modes').innerHTML=STRATS[S.strat].modes.map((x,k)=>`<button type="button" class="mode" data-m="${k}" aria-pressed="${k===S.mode[S.strat]}"><b>${x.k}</b><span>${x.d}</span><strong class="num">${ms[k].n?pc(ms[k].wr):'—'}</strong><span>thắng · ${ms[k].pw.toFixed(1)} lệnh/tuần</span></button>`).join('');
-  let h=`<div class="figs">
+  let h=`<h3>Kiểm chứng 4 năm (2023–2026)</h3><p class="note" style="margin-top:4px">Tỷ lệ thắng và lời trung bình mỗi lệnh theo từng năm, tỷ lệ 1:2, đo bằng nến 1 phút, đã trừ spread. Giá XAU/USD Dukascopy (2023–11/2025) và XAUUSDT Binance (12/2025–12/2026). Không mức nào có lời ở cả 4 năm.</p><div class="scroll"><table class="v4"><thead><tr><th>Mức</th><th>2023</th><th>2024</th><th>2025</th><th>2026</th></tr></thead><tbody>`+VAL4[XK()].map(([k,ys])=>`<tr${k===MD().k?' class="cur"':''}><td>${k}</td>`+ys.map(([w,r])=>`<td class="${r>=0?'pos':'neg'}">${Math.round(w)}%<small>${sg(r)}R</small></td>`).join('')+'</tr>').join('')+`</tbody></table></div>
+  <h3>Dữ liệu đang xem</h3><div class="figs">
     <div><span>Tỷ lệ thắng</span><b class="num">${m.n?pc(m.wr):'—'}</b><small>${m.n} lệnh trong dữ liệu</small></div>
     <div><span>Lời trung bình</span><b class="num ${m.exp>=0?'pos':'neg'}">${sg(m.exp)}R</b><small>mỗi lệnh, sau spread</small></div>
     <div><span>Số lệnh</span><b class="num">${m.pw.toFixed(1)}</b><small>mỗi tuần</small></div>
@@ -539,7 +551,7 @@ function strategy(){const X=A[XK()],ms=X.modes,m=ms[S.mode[S.strat]];
   h+=S.strat==='smi'?`<h3>Quy tắc</h3><ol class="rules"><li>MA13 trên MA39: chỉ tìm MUA. MA13 dưới MA39: chỉ tìm BÁN.</li><li>Vào khi nến M15 đóng với SMI (10, 3, 3) cắt lên đường tín hiệu (MUA) hoặc cắt xuống (BÁN).</li><li>${S.smiSL==='atr'?'SL cách giá vào đúng 1 × ATR(8).':'SL ngoài đáy (đỉnh) 5 nến gần nhất thêm 0,1 ATR.'} TP = 2 × SL.</li><li>Mức "Có lọc" chỉ vào khi thêm: H1 cùng chiều, ADX từ 24, giá cùng phía MA39.</li><li>Giá chạy quá 0,3R khỏi giá vào thì không đuổi. Mỗi lúc một lệnh.</li></ol>
       <p class="note">Kiểm tra trên 12 tháng giá XAUUSDT (đo bằng nến 15 phút, khớp với nến 1 phút): với SL = ATR(8), bản gốc thắng 32% và lỗ nhẹ, bản "Có lọc" thắng 35% và gần hoà vốn. Với SL đáy/đỉnh 5 nến, bản "Có lọc" thắng khoảng 36%, +0,12R mỗi lệnh. Để so sánh, "Phá đỉnh/đáy 12 giờ, Chắc ăn" thắng khoảng 45%, +0,37R.</p>`
     :`<h3>Quy tắc</h3><ol class="rules"><li>Chỉ thuận xu hướng: EMA50/EMA200 và khung H1 cùng chiều.</li><li>Vào khi nến M15 <b>đóng</b> vượt đỉnh hoặc thủng đáy 12 giờ. SL 1,5 ATR, TP = 2 × SL.</li><li>Lọc: EMA50 dốc mạnh, ADX từ 24, nến không đóng sát đỉnh/đáy. Mức "Chắc ăn" cần đủ cả 3.</li><li>Giá chạy quá 0,3R khỏi giá vào thì không đuổi. Mỗi lúc một lệnh.</li></ol>
-      <p class="note">Chiến lược này được chọn sau khi thử hơn 10 nhóm chiến lược, đánh ngược 8 kiểu vào lệnh phổ biến và một mô hình AI, trên 12 tháng giá XAUUSDT, kiểm bằng nến 1 phút. Đây là chiến lược duy nhất giữ được lời rõ ở cả giai đoạn chọn lẫn giai đoạn kiểm chứng.</p>`;
+      <p class="note">Chiến lược này được chọn trên 12 tháng giá XAUUSDT (12/2025–12/2026). Khi kiểm chứng thêm trên 2023–2025, các bộ lọc của mức "Chắc ăn" không giữ được lợi thế: lợi thế năm 2026 chủ yếu do vàng tăng mạnh liên tục.</p>`;
   $('stBody').innerHTML=h}
 function hist(cu){const rows=cu.T.slice(-14).reverse(),R=riskUSD(),I=A.I;
   $('hT').textContent='Lệnh gần đây · '+STRATS[S.strat].name;
