@@ -1,19 +1,19 @@
-// Tải nến vàng 15 phút thật: Dukascopy XAU/USD (giá giao ngay)
+// Tải nến 1 phút XAU/USD giao ngay từ Dukascopy theo từng tháng, ghi log lỗi để kiểm tra
 import { getHistoricalRates } from 'dukascopy-node';
 import fs from 'node:fs';
-fs.mkdirSync('data', { recursive: true });
-const to = new Date();
-const from = new Date('2023-06-01T00:00:00Z');
-let rows = [];
-for (let y = from.getUTCFullYear(); y <= to.getUTCFullYear(); y++) {
-  const a = new Date(Math.max(from, Date.UTC(y, 0, 1))), b = new Date(Math.min(to, Date.UTC(y + 1, 0, 1)));
-  if (a >= b) continue;
-  for (let k = 0; k < 3; k++) {
-    try {
-      const d = await getHistoricalRates({ instrument: 'xauusd', dates: { from: a, to: b }, timeframe: 'm15', priceType: 'bid', format: 'array', batchSize: 8, pauseBetweenBatchesMs: 800, retryOnEmpty: true, retryCount: 3 });
-      rows = rows.concat(d); console.log('dukascopy', y, d.length); break;
-    } catch (e) { console.log('retry', y, e.message); }
-  }
+fs.mkdirSync('data/duka', { recursive: true });
+const log = [];
+const months = [];
+for (let y = 2023; y <= 2025; y++) for (let m = 0; m < 12; m++) months.push([y, m]);
+for (const [y, m] of months) {
+  const f = `data/duka/xauusd_m1_${y}-${String(m + 1).padStart(2, '0')}.csv`;
+  if (fs.existsSync(f)) continue;
+  try {
+    const d = await getHistoricalRates({ instrument: 'xauusd', dates: { from: new Date(Date.UTC(y, m, 1)), to: new Date(Date.UTC(y, m + 1, 1)) },
+      timeframe: 'm1', priceType: 'bid', format: 'json', batchSize: 10, pauseBetweenBatchesMs: 500, retryOnEmpty: true, retryCount: 3, failAfterRetryCount: false });
+    const rows = d.map(r => [r.timestamp, r.open, r.high, r.low, r.close].join(','));
+    fs.writeFileSync(f, 't,o,h,l,c\n' + rows.join('\n'));
+    log.push(`${y}-${m + 1}: ${d.length}`);
+  } catch (e) { log.push(`${y}-${m + 1}: ERROR ${e && e.stack || e}`); }
+  fs.writeFileSync('data/duka/log.txt', log.join('\n'));
 }
-fs.writeFileSync('data/xauusd_dukascopy_m15.csv', 't,o,h,l,c\n' + rows.map(r => r.slice(0, 5).join(',')).join('\n'));
-console.log('dukascopy total', rows.length);
