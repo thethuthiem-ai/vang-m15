@@ -1,0 +1,35 @@
+name: fetch-data
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fetch-data.yml', 'tools/fetch.mjs']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save dukascopy-node@1
+      - run: node tools/fetch.mjs
+      - name: Binance XAUUSDT 15m
+        run: |
+          mkdir -p data/bn && cd data/bn
+          for m in 2025-12 2026-01 2026-02 2026-03 2026-04 2026-05 2026-06 2026-07 2026-08 2026-09 2026-10 2026-11; do
+            curl -sfLO "https://data.binance.vision/data/futures/um/monthly/klines/XAUUSDT/15m/XAUUSDT-15m-$m.zip" && unzip -oq "XAUUSDT-15m-$m.zip" && rm -f "XAUUSDT-15m-$m.zip" || echo "miss $m"
+          done
+          for d in $(seq 1 16); do dd=$(printf "2026-12-%02d" $d)
+            curl -sfLO "https://data.binance.vision/data/futures/um/daily/klines/XAUUSDT/15m/XAUUSDT-15m-$dd.zip" && unzip -oq "XAUUSDT-15m-$dd.zip" && rm -f "XAUUSDT-15m-$dd.zip" || echo "miss $dd"
+          done
+          ls | head -50
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "data: nen vang M15" || echo "no change"
+          git push
