@@ -570,13 +570,17 @@ function ticket(cu){const t=cu.act||null,I=A.I;
     <div class="live ${u<0?'neg':'pos'}"><span>${u<0?'Đang lỗ':'Đang lời'} (nếu đã vào)</span><b class="num">${U(u)}</b><span class="num">${sg(mv/t.risk,2)}R</span></div>`}
 const rrS=()=>{const C=A[XK()].C;return C.length?C[C.length-1].rr:RR};
 function capital(){const R=riskUSD(),m=A[XK()].modes[S.mode[S.strat]],pm=m.pw*52/12,mo=m.exp*pm*R;
+  /* Lãi kép: vào đủ các lệnh trong dữ liệu đang xem, mỗi lệnh rủi ro S.risk% của vốn lúc đó */
+  const TT=trade(A[XK()].C,MD().ms).filter(t=>t.out!=='open'),f=S.risk/100;let eq=S.bal,pk=S.bal,ddp=0,ddu=0;
+  for(const t of TT){eq=Math.max(0,eq*(1+f*t.r));pk=Math.max(pk,eq);ddp=Math.max(ddp,pk?1-eq/pk:0);ddu=Math.max(ddu,pk-eq)}
+  const lossLs=1-Math.pow(1-f,m.ls),mths=Math.max(1,TT.length/Math.max(pm,1e-9)),gm=Math.pow(Math.max(eq,1e-9)/S.bal,1/mths)-1,mo2=S.bal*gm;
   $('capS').textContent=STRATS[S.strat].name+' · '+MD().k;
   $('capFigs').innerHTML=`
     <div><span>Rủi ro mỗi lệnh</span><b class="num neg">${U(-R)}</b><small>${V(-R)}</small></div>
     ${rrS()!=null?`<div><span>Lời khi chạm TP</span><b class="num pos">${U(R*rrS())}</b><small>${V(R*rrS())}</small></div>`:`<div><span>Lời trung bình mỗi lệnh</span><b class="num ${m.exp>=0?'pos':'neg'}">${U(m.exp*R)}</b><small>không đặt TP</small></div>`}
-    <div><span>Ước tính mỗi tháng</span><b class="num ${mo>=0?'pos':'neg'}">${U(mo)}</b><small>${sg(mo/S.bal*100,1)}% vốn · khoảng ${Math.round(pm)} lệnh</small></div>
-    <div><span>Sụt giảm lớn nhất từng gặp</span><b class="num neg">${U(-m.dd*R)}</b><small>${(m.dd*R/S.bal*100).toFixed(1)}% vốn · thua liền ${m.ls} lệnh</small></div>`;
-  $('capNote').textContent=`Tính theo kết quả ${m.n} lệnh trong dữ liệu đang xem (thắng ${pc(m.wr)}, ${sg(m.exp)}R mỗi lệnh). Tháng tới có thể khác, kể cả lỗ.`;
+    <div><span>Trung bình mỗi tháng</span><b class="num ${mo2>=0?'pos':'neg'}">${U(mo2)}</b><small>${sg(gm*100,1)}% vốn (lãi kép) · khoảng ${Math.round(pm)} lệnh</small></div>
+    <div><span>Sụt giảm lớn nhất từng gặp</span><b class="num neg">${U(-ddu)}</b><small>${(ddp*100).toFixed(1)}% so với đỉnh · thua liền ${m.ls} lệnh</small></div>`;
+  $('capNote').innerHTML=`Tính theo kết quả ${m.n} lệnh trong dữ liệu đang xem (thắng ${pc(m.wr)}, ${sg(m.exp)}R mỗi lệnh). Nếu vào đủ các lệnh này, mỗi lệnh rủi ro ${S.risk}% vốn (lãi kép): ${usd(S.bal)} thành <b class="${eq>=S.bal?'pos':'neg'}">${usd(eq)}</b>, có lúc giảm ${(ddp*100).toFixed(0)}% so với đỉnh. Tháng tới có thể khác, kể cả lỗ.`+(S.risk>2?` <b class="neg">Rủi ro ${S.risk}% mỗi lệnh rất nguy hiểm: chuỗi thua ${m.ls} lệnh liên tiếp (đã từng xảy ra) sẽ mất ${(lossLs*100).toFixed(0)}% vốn. Nên giữ 0,5–2%.</b>`:'');
   if(document.activeElement!==$('c-bal'))$('c-bal').value=S.bal;if(document.activeElement!==$('c-risk'))$('c-risk').value=S.risk}
 const li=([ok,a,b])=>`<li><i class="${ok?'y':'n'}">${ok?'✓':'–'}</i><span>${a}<small>${b}</small></span></li>`;
 function checks(cu){const{I}=A,t=cu.shown,i=t?t.i:A.nC-1;
