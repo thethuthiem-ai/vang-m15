@@ -1,10 +1,10 @@
-// Tải nến 1 phút XAU/USD giao ngay từ Dukascopy theo từng tháng, ghi log lỗi để kiểm tra
+// Tải nến 1 phút XAU/USD giao ngay từ Dukascopy theo từng tháng (2019–2025), ghi log lỗi để kiểm tra
 import { getHistoricalRates } from 'dukascopy-node';
 import fs from 'node:fs';
 fs.mkdirSync('data/duka', { recursive: true });
 const log = [];
 const months = [];
-for (let y = 2023; y <= 2025; y++) for (let m = 0; m < 12; m++) months.push([y, m]);
+for (let y = 2019; y <= 2025; y++) for (let m = 0; m < 12; m++) months.push([y, m]);
 for (const [y, m] of months) {
   const f = `data/duka/xauusd_m1_${y}-${String(m + 1).padStart(2, '0')}.csv`;
   if (fs.existsSync(f)) continue;
