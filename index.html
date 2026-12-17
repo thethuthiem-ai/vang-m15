@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vàng M15 Scalping</title>
-<meta name="claude:search" content="Ứng dụng tín hiệu scalping vàng XAU/USD khung 15 phút. Người dùng xem một trong ba trạng thái MUA, BÁN hoặc ĐỨNG NGOÀI, kèm giá vào, cắt lỗ, chốt lời theo tỷ lệ 1:2, khối lượng và phần trăm khả năng thắng ước tính từ lịch sử giá. Giao diện như một thiết bị đo: thang xác suất ngang có kim màu cam, biểu đồ nến và bảng kiểm chứng. Ba chiến lược để chọn: mua cuối phiên Mỹ (tỷ lệ thắng cao), MA13/MA39 kết hợp SMI 10,3,3 và phá đỉnh/đáy 12 giờ; có phần nhập vốn để tính rủi ro và lợi nhuận. Còn gọi là gold scalping signal app, XAUUSD M15 breakout signals.">
+<meta name="claude:search" content="Ứng dụng tín hiệu scalping vàng XAU/USD khung 15 phút. Người dùng xem một trong ba trạng thái MUA, BÁN hoặc ĐỨNG NGOÀI, kèm giá vào, cắt lỗ, chốt lời theo tỷ lệ 1:2, khối lượng và phần trăm khả năng thắng ước tính từ lịch sử giá. Giao diện như một thiết bị đo: thang xác suất ngang có kim màu cam, biểu đồ nến và bảng kiểm chứng. Ba chiến lược để chọn: mua cuối phiên Mỹ (tỷ lệ thắng cao), MA39/MA139 kết hợp SMI 10,3,3 và phá đỉnh/đáy 12 giờ; có phần nhập vốn để tính rủi ro và lợi nhuận. Còn gọi là gold scalping signal app, XAUUSD M15 breakout signals.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#141517">
 <meta name="mobile-web-app-capable" content="yes">
@@ -275,7 +275,7 @@ details[open] summary::after{content:"−"}
 
 <footer class="foot">
   <p><b>Chiến lược Mua cuối phiên Mỹ (thử nghiệm):</b> MUA lúc 04:15 sáng giờ VN (khoảng tháng 11–3) hoặc 03:15 sáng (tháng 3–11), từ sáng thứ Ba đến sáng thứ Sáu. Bản "Giữ 12 giờ": SL 3 ATR, không TP, đóng sau 12 giờ giao dịch. Bản TP 1 ATR: thắng trên 70% nhưng lời rất mỏng sau phí swap.</p>
-  <p><b>Chiến lược MA13/39 + SMI (của bạn):</b> MA13 trên MA39 thì chỉ tìm MUA, MA13 dưới MA39 thì chỉ tìm BÁN. Vào lệnh khi nến M15 đóng với SMI (10, 3, 3) cắt đường tín hiệu cùng chiều. Cắt lỗ chọn được: 1 × ATR(8) (mặc định) hoặc ngoài đáy/đỉnh 5 nến; chốt lời gấp đôi. Mức "Có lọc" thêm: H1 cùng chiều, ADX từ 24, giá cùng phía MA39.</p>
+  <p><b>Chiến lược MA39/139 + SMI (của bạn):</b> MA39 trên MA139 thì chỉ tìm MUA, MA39 dưới MA139 thì chỉ tìm BÁN. Vào lệnh khi nến M15 đóng với SMI (10, 3, 3) cắt đường tín hiệu cùng chiều. Cắt lỗ chọn được: 1 × ATR(8) (mặc định) hoặc ngoài đáy/đỉnh 5 nến; chốt lời gấp đôi. Mức "Có lọc" thêm: H1 cùng chiều, ADX từ 24, giá cùng phía MA139.</p>
   <p><b>Chiến lược phá đỉnh/đáy 12 giờ:</b> chỉ MUA khi EMA50 trên EMA200 và H1 tăng (BÁN ngược lại), vào khi nến M15 đóng vượt đỉnh (thủng đáy) của 48 nến trước. Cắt lỗ 1,5 ATR, chốt lời gấp đôi. Lọc: EMA50 dốc mạnh, ADX từ 24, nến không đóng sát đỉnh/đáy.</p>
   <p>Cả hai chiến lược: quá 64 nến (16 giờ) chưa chạm SL/TP thì đóng lệnh.</p>
   <p><b>Xác suất tính thế nào:</b> là tỷ lệ chạm chốt lời trước cắt lỗ của các tín hiệu cũ có cùng số điều kiện, chỉ tính những lệnh đã có kết quả trước thời điểm báo tín hiệu. Nến chạm cả SL lẫn TP được tính là thua. Đã trừ spread.</p>
@@ -288,15 +288,15 @@ details[open] summary::after{content:"−"}
 {
 const $=id=>document.getElementById(id);
 /* ===================== HAI CHIẾN LƯỢC, chọn trong app =====================
-   SMI (của bạn): MA13 trên MA39 → chỉ MUA khi SMI(10,3,3) cắt lên đường tín hiệu; MA13 dưới MA39 → chỉ BÁN khi SMI cắt xuống.
-        SL ngoài đáy/đỉnh 5 nến (+0,1 ATR), TP = 2 × SL. Mức "Có lọc" thêm: H1 cùng chiều, ADX ≥ 24, giá cùng phía MA39.
+   SMI (của bạn): MA39 trên MA139 → chỉ MUA khi SMI(10,3,3) cắt lên đường tín hiệu; MA39 dưới MA139 → chỉ BÁN khi SMI cắt xuống.
+        SL ngoài đáy/đỉnh 5 nến (+0,1 ATR), TP = 2 × SL. Mức "Có lọc" thêm: H1 cùng chiều, ADX ≥ 24, giá cùng phía MA139.
    BRK (phá 12 giờ): nến M15 đóng vượt đỉnh/đáy 48 nến trước, EMA50/EMA200 và H1 cùng chiều. SL 1,5 ATR, TP 2 × SL.
         Lọc: EMA50 dốc ≥ 0,63 ATR/8 nến, ADX ≥ 24, nến không đóng sát đỉnh/đáy.
    Cả hai: đóng lệnh nếu sau 64 nến (16 giờ) chưa chạm SL/TP.                                                     */
 const M15=9e5,H1=36e5,NB=48,SLM=1.5,RR=2,TS=64,SLOPE=.63,ADXM=24,CLOC=.9,K0=10,MINN=20;
 const STRATS={
   ny:{name:'Mua cuối phiên Mỹ',full:'Mua 03:15/04:15 sáng giờ VN, thứ Ba–Sáu (thử nghiệm)',modes:[{k:'SL 2 · TP 1',ms:0,d:'thắng nhiều, lời mỏng'},{k:'SL 3 · TP 1',ms:0,d:'thắng nhiều nhất, lời mỏng'},{k:'Giữ 12 giờ',ms:0,d:'SL 3 ATR, không TP, lời nhiều nhất'}]},
-  smi:{name:'MA13/39 + SMI',full:'MA13/MA39 + SMI 10,3,3 (chiến lược của bạn)',modes:[{k:'Gốc',ms:0,d:'đúng quy tắc của bạn'},{k:'Có lọc',ms:3,d:'thêm H1 cùng chiều, ADX ≥ 24, giá cùng phía MA39'}]},
+  smi:{name:'MA39/139 + SMI',full:'MA39/MA139 + SMI 10,3,3 (chiến lược của bạn)',modes:[{k:'Gốc',ms:0,d:'đúng quy tắc của bạn'},{k:'Có lọc',ms:3,d:'thêm H1 cùng chiều, ADX ≥ 24, giá cùng phía MA139'}]},
   brk:{name:'Phá đỉnh/đáy 12 giờ',full:'Phá đỉnh/đáy 12 giờ thuận xu hướng',modes:[{k:'Nhiều lệnh',ms:0,d:'mọi tín hiệu phá đỉnh/đáy'},{k:'Cân bằng',ms:2,d:'đủ 2 trên 3 điều kiện'},{k:'Chắc ăn',ms:3,d:'đủ cả 3 điều kiện'}]}};
 const DEF={bal:1000,risk:1,cs:100,spread:.35,swap:.5,maxDay:10,off:0,strat:'ny',smiSL:'atr',mode:{ny:2,smi:0,brk:2},vnd:26000,snd:false,tok:'',env:'practice',days:365};
 let S={...DEF,mode:{...DEF.mode}};
@@ -308,8 +308,8 @@ const MD=()=>STRATS[S.strat].modes[S.mode[S.strat]];
 if(S.smiSL!=='atr'&&S.smiSL!=='sw')S.smiSL='atr';
 const NYV=[['SL 2 · TP 1',[[80.6,-.01],[80,.05],[74.9,.03],[70.9,.02]]],['SL 3 · TP 1',[[85.2,-.01],[87,.07],[83.1,.05],[78.9,.02]]],['Giữ 12 giờ',[[49.5,0],[49.5,.12],[49.2,.15],[39.7,.05]]]];
 const VAL4={ny2:NYV,ny3:NYV,nyh:NYV,brk:[['Nhiều lệnh',[[33.3,-.06],[33.5,-.04],[39.7,.15],[40.3,.19]]],['Cân bằng',[[30.1,-.14],[32.5,-.07],[36.8,.08],[42.3,.25]]],['Chắc ăn',[[28.7,-.19],[29.2,-.15],[35.9,.05],[46.8,.39]]]],
-  smi_atr:[['Gốc',[[31.4,-.24],[32.4,-.16],[35.5,-.01],[32.5,-.06]]],['Có lọc',[[29.2,-.28],[30.7,-.19],[38.1,.07],[34.9,.02]]]],
-  smi_sw:[['Gốc',[[28.5,-.16],[29.8,-.10],[32.1,-.02],[32.6,.01]]],['Có lọc',[[26.6,-.16],[28.4,-.09],[35.5,.09],[36.3,.12]]]]};
+  smi_atr:[['Gốc',[[31.8,-.22],[33.5,-.12],[36,.01],[34.3,-.01]]],['Có lọc',[[28.4,-.31],[32.8,-.13],[37.9,.07],[34.8,.02]]]],
+  smi_sw:[['Gốc',[[31,-.11],[29.9,-.10],[33.4,.01],[33.4,.03]]],['Có lọc',[[26.4,-.23],[28.8,-.09],[36.7,.13],[36,.10]]]]};
 const XK=()=>S.strat==='smi'?'smi_'+S.smiSL:S.strat==='ny'?'ny'+['2','3','h'][S.mode.ny]:'brk';
 const SLN={atr:'SL = 1 × ATR(8)',sw:'SL ngoài đáy/đỉnh 5 nến'};
 
@@ -327,7 +327,7 @@ function ind(K){
   const tr=new Float64Array(N),pdm=new Float64Array(N),mdm=new Float64Array(N);
   for(let i=0;i<N;i++){tr[i]=i?Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])):h[i]-l[i];
     if(i){const um=h[i]-h[i-1],dm=l[i-1]-l[i];pdm[i]=um>dm&&um>0?um:0;mdm[i]=dm>um&&dm>0?dm:0}}
-  const atr=rma(tr,14),atr8=rma(tr,8),e50=ema(c,50),e200=ema(c,200),m13=sma(c,13),m39=sma(c,39);
+  const atr=rma(tr,14),atr8=rma(tr,8),e50=ema(c,50),e200=ema(c,200),m13=sma(c,39),m39=sma(c,139);
   const sp=rma(pdm,14),sm=rma(mdm,14),dx=new Float64Array(N);
   for(let i=0;i<N;i++){const pd=atr[i]?100*sp[i]/atr[i]:0,md=atr[i]?100*sm[i]/atr[i]:0,s=pd+md;dx[i]=s?100*Math.abs(pd-md)/s:0}
   const adx=rma(dx,14);
@@ -482,7 +482,7 @@ function current(){
       hit=!fb.x&&fb.t>I.t[L]?(act.d>0?(fb.l<=act.sl?'sl':fb.h>=act.tp?'tp':''):(fb.h>=act.sl?'sl':fb.l<=act.tp?'tp':'')):'';
     shown=act;
     if(age===0&&!hit&&Math.abs(mv)<=.3*act.risk&&act.d*(px-act.sl)>0&&!shut(Date.now())){st=act.d>0?'buy':'sell';fresh=true;
-      reason=`<b>${nm} ngay quanh giá ${P(act.e)}.</b> `+(act.k==='ny'?'Đúng giờ vào lệnh cuối phiên Mỹ.':smi?`MA13 ${act.d>0?'trên':'dưới'} MA39 và SMI vừa cắt ${act.d>0?'lên':'xuống'}.`:`Giá vừa phá ${act.d>0?'đỉnh':'đáy'} 12 giờ, đạt ${condTxt(act.s)}.`)+` Vào được khi giá còn trong khoảng ${P(act.e-.3*act.risk)} – ${P(act.e+.3*act.risk)}.`}
+      reason=`<b>${nm} ngay quanh giá ${P(act.e)}.</b> `+(act.k==='ny'?'Đúng giờ vào lệnh cuối phiên Mỹ.':smi?`MA39 ${act.d>0?'trên':'dưới'} MA139 và SMI vừa cắt ${act.d>0?'lên':'xuống'}.`:`Giá vừa phá ${act.d>0?'đỉnh':'đáy'} 12 giờ, đạt ${condTxt(act.s)}.`)+` Vào được khi giá còn trong khoảng ${P(act.e-.3*act.risk)} – ${P(act.e+.3*act.risk)}.`}
     else if(hit)reason=`Lệnh ${nm} lúc ${hm(closeT(I,act))} vừa chạm <b>${hit==='tp'?'chốt lời':'cắt lỗ'}</b> trong nến đang chạy. Chờ tín hiệu sau.`;
     else if(age>0)reason=`Lệnh ${nm} lúc ${hm(closeT(I,act))} đang chạy (${sg(mv/act.risk,1)}R). <b>Không vào mới</b>; ai đã vào thì giữ theo SL/TP bên dưới.`;
     else reason=`Giá đã chạy ${sg(mv/act.risk,1)}R khỏi giá vào của lệnh ${nm}. <b>Không đuổi theo.</b>`}
@@ -490,7 +490,7 @@ function current(){
   else if(lastC&&lastC.p==null){reason='Có tín hiệu nhưng chưa đủ dữ liệu lịch sử để chấm xác suất. Đứng ngoài.'}
   else if(S.strat==='ny'){const nx=nextNy();reason=`Chiến lược này có <b>1 lệnh MUA mỗi ngày</b>, lúc ${NYV} (thứ Ba đến thứ Sáu). Lệnh tiếp theo: <b>${hm(nx)} ${WD[VN(nx).getUTCDay()]} ${dm(nx)}</b> giờ VN.`}
   else if(smi){const d=trendAt(I,L),up=I.smi[L]>I.smis[L];
-    reason=d?`MA13 ${d>0?'trên':'dưới'} MA39: <b>chỉ tìm ${d>0?'MUA':'BÁN'}</b>. SMI ${I.smi[L].toFixed(1)}, đường tín hiệu ${I.smis[L].toFixed(1)}. Chờ nến M15 đóng với SMI <b>cắt ${d>0?'lên':'xuống'}</b> đường tín hiệu.`+((d>0)===up?' SMI đang ở phía cùng chiều, cần một nhịp hồi rồi cắt lại.':''):'MA13 và MA39 đang trùng nhau. Đứng ngoài.'}
+    reason=d?`MA39 ${d>0?'trên':'dưới'} MA139: <b>chỉ tìm ${d>0?'MUA':'BÁN'}</b>. SMI ${I.smi[L].toFixed(1)}, đường tín hiệu ${I.smis[L].toFixed(1)}. Chờ nến M15 đóng với SMI <b>cắt ${d>0?'lên':'xuống'}</b> đường tín hiệu.`+((d>0)===up?' SMI đang ở phía cùng chiều, cần một nhịp hồi rồi cắt lại.':''):'MA39 và MA139 đang trùng nhau. Đứng ngoài.'}
   else{const d=trendAt(I,L);let a=-Infinity,b=Infinity;for(let k=Math.max(0,L-NB+1);k<=L;k++){a=Math.max(a,I.h[k]);b=Math.min(b,I.l[k])}
     reason=d?`Xu hướng <b>${d>0?'tăng':'giảm'}</b>. Chờ nến M15 đóng <b>${d>0?'trên':'dưới'} ${P(d>0?a:b)}</b> (${d>0?'đỉnh':'đáy'} 12 giờ) để ${d>0?'MUA':'BÁN'}.`:'EMA50/EMA200 và H1 chưa cùng chiều. <b>Không đánh</b>, chờ xu hướng rõ.'}
   return{st,reason,shown,fresh,act,T,md,px,L}}
@@ -513,7 +513,7 @@ function render(){
   $('slab').innerHTML=`<span class="l" style="left:0">0%</span><span style="left:${be*100}%">hoà vốn ${pc(be)}</span><span class="r" style="left:100%">100%</span>`;
   $('ev').innerHTML=X.scored<20?'Chưa đủ dữ liệu kiểm chứng.':`Con số này là tỷ lệ chạm TP thực tế của các tín hiệu cũ ${S.strat==='ny'?'cùng chiến lược':'cùng '+(t?condTxt(t.s):'số điều kiện')}. Mức "${MD().k}" đã thắng <b>${md.n?pc(md.wr):'—'}</b> trên ${md.n} lệnh, trung bình <b class="${md.exp>=0?'pos':'neg'}">${sg(md.exp)}R</b> mỗi lệnh sau phí.`;
   ticket(cu);checks(cu);capital();daily(cu);const sk=XK()+'|'+S.mode[S.strat]+'|'+S.bal+'|'+S.risk;if(A!==stA||sk!==stK){strategy();stA=A;stK=sk}hist(cu);draw(cu);
-  $('leg').innerHTML=S.strat==='smi'?'<span class="k0">MA 13</span><span class="k1">MA 39</span><span class="k3">SMI</span><span class="k4">Tín hiệu SMI</span>':'<span class="k0">EMA 50</span><span class="k1">EMA 200</span><span class="k2">Đỉnh/đáy 12 giờ</span>';
+  $('leg').innerHTML=S.strat==='smi'?'<span class="k0">MA 39</span><span class="k1">MA 139</span><span class="k3">SMI</span><span class="k4">Tín hiệu SMI</span>':'<span class="k0">EMA 50</span><span class="k1">EMA 200</span><span class="k2">Đỉnh/đáy 12 giờ</span>';
   $('setSum').textContent='Spread '+S.spread+' · swap '+S.swap+' · chênh giá '+S.off;
   
   $('srcLine').innerHTML=demo?'<b>Nguồn giá:</b> dữ liệu mẫu tự tạo.':'<b>Nguồn giá:</b> '+esc(src.name)+'. Dữ liệu từ '+dmy(K[0].t)+', '+K.length.toLocaleString('vi-VN')+' nến M15. '+(oErr?esc(oErr)+' Đang dùng Binance thay thế. ':'')+(src.key==='px'?'<b>Đang dùng nguồn dự phòng PAXG, giá có thể lệch XAU/USD.</b> ':'')+(src.key!=='oa'?'Giá có thể lệch vài giá so với sàn của bạn; chỉnh ô “Chênh giá với sàn” trong Cài đặt.':'');
@@ -550,11 +550,11 @@ function checks(cu){const{I}=A,t=cu.shown,i=t?t.i:A.nC-1;
       [true,'Sáng thứ Ba đến sáng thứ Sáu (giờ VN)','tức thứ Hai đến thứ Năm ở Mỹ; bỏ cuối tuần'],[true,'Chỉ MUA','giá vàng có xu hướng nhích lên qua đêm, sang phiên Á'],
       [true,S.mode.ny===2?'SL 3 ATR · không TP · đóng sau 12 giờ':'SL '+(S.mode.ny?3:2)+' ATR · TP 1 ATR',S.mode.ny===2?'ăn trọn nhịp tăng qua đêm':'TP ngắn hơn SL nên tỷ lệ thắng cao'],[(S.swap||0)<.3,'Phí swap: '+(S.swap||0)+' USD/oz mỗi đêm','lệnh thường giữ qua 17:00 New York; swap cao làm mất lợi nhuận']].map(li).join('');return}
   if(S.strat==='smi'){const d=t?t.d:trendAt(I,i),f=d?scoreSmi(I,i,d).f:[false,false,false];
-    $('chk').innerHTML=[[!!d,'MA13 '+(I.m13[i]>I.m39[i]?'trên':'dưới')+' MA39: chỉ tìm '+(I.m13[i]>I.m39[i]?'MUA':'BÁN'),'bộ lọc xu hướng của bạn'],
+    $('chk').innerHTML=[[!!d,'MA39 '+(I.m13[i]>I.m39[i]?'trên':'dưới')+' MA139: chỉ tìm '+(I.m13[i]>I.m39[i]?'MUA':'BÁN'),'bộ lọc xu hướng của bạn'],
       [!!t,t?'SMI cắt '+(t.d>0?'lên':'xuống')+' đường tín hiệu':'SMI '+I.smi[i].toFixed(1)+' · tín hiệu '+I.smis[i].toFixed(1),'điểm vào lệnh: SMI 10,3,3'],
       [f[0],'Khung H1 '+(I.h1[i]>0?'tăng':I.h1[i]<0?'giảm':'đi ngang'),'mức "Có lọc": H1 cùng chiều'],
       [f[1],'ADX '+I.adx[i].toFixed(0)+(f[1]?', xu hướng có lực':', lực yếu'),'mức "Có lọc": từ 24 trở lên'],
-      [f[2],'Giá '+(I.c[i]>I.m39[i]?'trên':'dưới')+' MA39','mức "Có lọc": giá cùng phía MA39']].map(li).join('');return}
+      [f[2],'Giá '+(I.c[i]>I.m39[i]?'trên':'dưới')+' MA139','mức "Có lọc": giá cùng phía MA139']].map(li).join('');return}
   const d=t?t.d:Math.sign(I.e50[i]-I.e200[i]),sc=d?scoreBrk(I,i,d):{f:[false,false,false],cl:0,sl8:0};
   $('chk').innerHTML=[[!!d,'EMA50 '+(I.e50[i]>I.e200[i]?'trên':'dưới')+' EMA200','xu hướng chính trên M15'],
     [!!d&&I.h1[i]===d,'Khung H1 '+(I.h1[i]>0?'tăng':I.h1[i]<0?'giảm':'đi ngang')+(d&&I.h1[i]===d?', cùng chiều':', chưa cùng chiều'),'giá H1 so với EMA50 H1 và độ dốc'],
@@ -582,8 +582,8 @@ function strategy(){const X=A[XK()],ms=X.modes,m=ms[S.mode[S.strat]];
     X.bins.filter(b=>b.n).map(b=>`<div class="cr"><span>${b.lab}</span><span class="bar"><i style="width:${b.act*100}%"></i><u style="left:${b.avg*100}%"></u></span><span class="v num">${pc(b.act)} · ${b.n} lệnh</span></div>`).join('')+`</div>`;
   h+=S.strat==='ny'?`<h3>Quy tắc</h3><ol class="rules"><li><b>MUA</b> lúc <b>04:15 sáng giờ VN</b> (khoảng tháng 11 đến tháng 3) hoặc <b>03:15 sáng</b> (tháng 3 đến tháng 11), từ sáng thứ Ba đến sáng thứ Sáu. Đó là 16:15 giờ New York; app tự tính giờ VN cho bạn.</li>${S.mode.ny===2?'<li>SL = 3 × ATR(14) dưới giá vào. <b>Không đặt TP</b>: đóng lệnh sau 12 giờ giao dịch (khoảng 15–16 giờ VN chiều hôm đó).</li>':`<li>SL = ${S.mode.ny?3:2} × ATR(14) dưới giá vào, TP = 1 × ATR(14) trên giá vào. Chưa chạm sau 16 giờ giao dịch thì đóng.</li>`}<li>Mỗi ngày chỉ 1 lệnh.</li></ol>
       <p class="note">Hiệu ứng giá vàng nhích lên qua đêm được tìm thấy bởi một nhánh nghiên cứu độc lập (298 cấu hình, chọn trên 2023–2024, xác nhận 2025, kiểm tra cuối 2026). Các bản TP 1 ATR thắng trên 70% nhưng sau swap chỉ lời khoảng +0,02R mỗi lệnh. Bản "Giữ 12 giờ" lời nhiều nhất (+0,08R mỗi lệnh sau spread và swap, 60% số tháng có lời) nhưng được chọn sau khi đã xem cả 4 năm nên chưa qua kiểm chứng độc lập. Lệnh luôn giữ qua giờ nghỉ của thị trường nên bị tính swap: hãy nhập đúng swap của sàn bạn. Nên chạy tài khoản demo vài tuần trước.</p>`
-    :S.strat==='smi'?`<h3>Quy tắc</h3><ol class="rules"><li>MA13 trên MA39: chỉ tìm MUA. MA13 dưới MA39: chỉ tìm BÁN.</li><li>Vào khi nến M15 đóng với SMI (10, 3, 3) cắt lên đường tín hiệu (MUA) hoặc cắt xuống (BÁN).</li><li>${S.smiSL==='atr'?'SL cách giá vào đúng 1 × ATR(8).':'SL ngoài đáy (đỉnh) 5 nến gần nhất thêm 0,1 ATR.'} TP = 2 × SL.</li><li>Mức "Có lọc" chỉ vào khi thêm: H1 cùng chiều, ADX từ 24, giá cùng phía MA39.</li><li>Giá chạy quá 0,3R khỏi giá vào thì không đuổi. Mỗi lúc một lệnh.</li></ol>
-      <p class="note">Kiểm tra trên 12 tháng giá XAUUSDT (đo bằng nến 15 phút, khớp với nến 1 phút): với SL = ATR(8), bản gốc thắng 32% và lỗ nhẹ, bản "Có lọc" thắng 35% và gần hoà vốn. Với SL đáy/đỉnh 5 nến, bản "Có lọc" thắng khoảng 36%, +0,12R mỗi lệnh. Để so sánh, "Phá đỉnh/đáy 12 giờ, Chắc ăn" thắng khoảng 45%, +0,37R.</p>`
+    :S.strat==='smi'?`<h3>Quy tắc</h3><ol class="rules"><li>MA39 trên MA139: chỉ tìm MUA. MA39 dưới MA139: chỉ tìm BÁN.</li><li>Vào khi nến M15 đóng với SMI (10, 3, 3) cắt lên đường tín hiệu (MUA) hoặc cắt xuống (BÁN).</li><li>${S.smiSL==='atr'?'SL cách giá vào đúng 1 × ATR(8).':'SL ngoài đáy (đỉnh) 5 nến gần nhất thêm 0,1 ATR.'} TP = 2 × SL.</li><li>Mức "Có lọc" chỉ vào khi thêm: H1 cùng chiều, ADX từ 24, giá cùng phía MA139.</li><li>Giá chạy quá 0,3R khỏi giá vào thì không đuổi. Mỗi lúc một lệnh.</li></ol>
+      <p class="note">Kiểm tra trên 4 năm (2023–2026) với MA39/MA139, đo bằng nến 1 phút, đã trừ spread: lỗ năm 2023 và 2024, lời nhẹ năm 2025 và 2026. Tính cả 4 năm, bản gốc SL ATR(8) lỗ −0,08R mỗi lệnh; bản "Có lọc" SL đáy/đỉnh 5 nến lỗ −0,02R mỗi lệnh. Xem bảng 4 năm phía trên.</p>`
     :`<h3>Quy tắc</h3><ol class="rules"><li>Chỉ thuận xu hướng: EMA50/EMA200 và khung H1 cùng chiều.</li><li>Vào khi nến M15 <b>đóng</b> vượt đỉnh hoặc thủng đáy 12 giờ. SL 1,5 ATR, TP = 2 × SL.</li><li>Lọc: EMA50 dốc mạnh, ADX từ 24, nến không đóng sát đỉnh/đáy. Mức "Chắc ăn" cần đủ cả 3.</li><li>Giá chạy quá 0,3R khỏi giá vào thì không đuổi. Mỗi lúc một lệnh.</li></ol>
       <p class="note">Chiến lược này được chọn trên 12 tháng giá XAUUSDT (12/2025–12/2026). Khi kiểm chứng thêm trên 2023–2025, các bộ lọc của mức "Chắc ăn" không giữ được lợi thế: lợi thế năm 2026 chủ yếu do vàng tăng mạnh liên tục.</p>`;
   $('stBody').innerHTML=h}
