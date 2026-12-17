@@ -40,6 +40,7 @@ button{cursor:pointer}
 .demo{background:#b3261e;color:#fff;font-weight:700;font-size:14px;padding-block:10px}
 .demo .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
 .demo a{color:#fff}
+.demo.snap{background:#1f4f8f}
 /* layout */
 .main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);padding-block:14px 20px}
 .col{display:grid;gap:14px;align-content:start}
@@ -492,7 +493,7 @@ let K=[],A=null,src={key:'',name:''},demo=false,busy=false,lost=false,upd=0,last
 
 function prog(f,txt){$('loadBox').hidden=false;$('progBar').style.width=Math.round(Math.min(1,f)*100)+'%';if(txt)$('progTxt').textContent=txt}
 function status(){const d=$('dot'),s=$('status');d.className='';
-  if(demo)s.textContent='Dữ liệu mẫu';
+  if(demo)s.textContent=src.key==='snap'?'Giá thật lưu sẵn, không trực tiếp':'Dữ liệu mẫu';
   else if(lost)s.textContent='Mất kết nối, đang thử lại…';
   else if(!K.length)s.textContent='Đang kết nối';
   else if(shut(Date.now()))s.textContent='Thị trường vàng đang nghỉ';
@@ -539,7 +540,7 @@ function render(){
   status();
   $('decT').textContent=STRATS[S.strat].name+(S.strat==='smi'?' · '+(S.smiSL==='atr'?'SL ATR8':'SL 5 nến'):'')+' · nến đóng '+hm(I.t[A.nC-1]+M15);
   for(const[id,k]of[['tBuy','buy'],['tWait','wait'],['tSell','sell']])$(id).classList.toggle('on',cu.st===k);
-  $('why').innerHTML=cu.reason;
+  $('why').innerHTML=(src.key==='snap'?'<b>Theo giá lưu sẵn đến '+hm(K[K.length-1].t+M15)+' '+dm(K[K.length-1].t+M15)+'.</b> ':'')+cu.reason;
   const t=cu.shown,p=t&&t.p!=null?t.p:null,be=X.be,md=X.modes[S.mode[S.strat]];
   $('pBig').textContent=p==null?'—':pc(p);$('pBig').style.color=p==null?'':p>=be+.05?'var(--buy)':p<be?'var(--sell)':'';
   $('pLab').textContent=p==null?'chưa có tín hiệu để chấm':(S.strat==='bb'||S.strat==='asia'||S.strat==='ny'?'khả năng đóng lệnh có lời':'khả năng chạm chốt lời trước cắt lỗ')+(t!==cu.act?' của tín hiệu vừa bỏ qua':cu.fresh?'':', tính lúc phát tín hiệu');
@@ -551,7 +552,7 @@ function render(){
   $('leg').innerHTML=S.strat==='bb'?'<span class="k0">MA 39</span><span class="k1">MA 139</span><span class="k2">Bollinger 20,2</span><span class="k3">SMI</span><span class="k4">Tín hiệu SMI</span>':S.strat==='smi'?'<span class="k0">MA 39</span><span class="k1">MA 139</span><span class="k3">SMI</span><span class="k4">Tín hiệu SMI</span>':'<span class="k0">EMA 50</span><span class="k1">EMA 200</span>';
   $('setSum').textContent='Spread '+S.spread+' · swap '+S.swap+' · chênh giá '+S.off;
   
-  $('srcLine').innerHTML=demo?'<b>Nguồn giá:</b> dữ liệu mẫu tự tạo.':'<b>Nguồn giá:</b> '+esc(src.name)+'. Dữ liệu từ '+dmy(K[0].t)+', '+K.length.toLocaleString('vi-VN')+' nến M15. '+(oErr?esc(oErr)+' Đang dùng Binance thay thế. ':'')+(src.key==='px'?'<b>Đang dùng nguồn dự phòng PAXG, giá có thể lệch XAU/USD.</b> ':'')+(src.key!=='oa'?'Giá có thể lệch vài giá so với sàn của bạn; chỉnh ô “Chênh giá với sàn” trong Cài đặt.':'');
+  $('srcLine').innerHTML=src.key==='snap'?'<b>Nguồn giá:</b> giá thật Binance XAUUSDT lưu sẵn từ '+dmy(K[0].t)+' đến '+dmy(K[K.length-1].t)+', '+K.length.toLocaleString('vi-VN')+' nến M15, không cập nhật trực tiếp.':demo?'<b>Nguồn giá:</b> dữ liệu mẫu tự tạo.':'<b>Nguồn giá:</b> '+esc(src.name)+'. Dữ liệu từ '+dmy(K[0].t)+', '+K.length.toLocaleString('vi-VN')+' nến M15. '+(oErr?esc(oErr)+' Đang dùng Binance thay thế. ':'')+(src.key==='px'?'<b>Đang dùng nguồn dự phòng PAXG, giá có thể lệch XAU/USD.</b> ':'')+(src.key!=='oa'?'Giá có thể lệch vài giá so với sàn của bạn; chỉnh ô “Chênh giá với sàn” trong Cài đặt.':'');
 }
 function ticket(cu){const t=cu.act||null,I=A.I;
   if(!t){$('tkT').textContent='Phiếu lệnh';$('tkS').textContent='';$('tk').innerHTML='<p class="empty">Chưa có lệnh. Khi app báo MUA hoặc BÁN, giá vào, cắt lỗ, chốt lời và khối lượng hiện ở đây.</p>';return}
@@ -700,7 +701,15 @@ function merge(rows){rows=rows.filter(b=>isFinite(b.t)&&isFinite(b.c)&&!shut(b.t
 function showErr(){$('loadBox').hidden=true;
   $('why').innerHTML=(oErr?esc(oErr)+' ':'')+'Không tải được giá vàng từ Binance. Kiểm tra mạng rồi thử lại, hoặc xem giao diện bằng dữ liệu mẫu.<div class="acts"><button id="retry" class="btn" type="button">Thử lại</button><button id="demoB" class="btn ghost" type="button">Xem dữ liệu mẫu</button></div>';
   $('status').textContent='Chưa có dữ liệu';$('chg').textContent='Chưa có giá';$('retry').onclick=()=>full();$('demoB').onclick=startDemo}
-function startDemo(){demo=true;src={key:'demo',name:'Dữ liệu mẫu'};$('demo').hidden=false;
+/* Trên claude.ai không tải được giá trực tiếp: dùng giá thật lưu sẵn kèm trang (xau15.csv), không phải giá mẫu */
+async function startSnap(){const r=await fetch('xau15.csv',{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);
+  const rows=(await r.text()).trim().split('\n').slice(1).map(l=>{const a=l.split(',');return{t:+a[0],o:+a[1],h:+a[2],l:+a[3],c:+a[4],x:true}});
+  let k=clean(rows);if(k.length<2000)throw new Error('short');const t0=k[k.length-1].t-S.days*864e5;k=k.filter(b=>b.t>=t0);
+  demo=true;K=k;src={key:'snap',name:'Giá thật lưu sẵn (Binance XAUUSDT)'};const last=K[K.length-1].t+M15;
+  $('demo').hidden=false;$('demo').classList.add('snap');
+  $('demoTxt').innerHTML='GIÁ THẬT LƯU SẴN đến '+hm(last)+' '+dmy(last)+' (giờ VN), không cập nhật trực tiếp vì trang trên claude.ai không được tải giá từ sàn. Mọi thống kê ở đây là thật. Để nhận tín hiệu mới mỗi ngày, mở <a href="https://thethuthiem-ai.github.io/vang-m15/">bản web có giá trực tiếp</a>.';
+  $('loadBox').hidden=true;A=null;rebuild(true)}
+function startDemo(){demo=true;src={key:'demo',name:'Dữ liệu mẫu'};$('demo').hidden=false;$('demo').classList.remove('snap');
   if(inClaude)$('demoTxt').textContent='DỮ LIỆU MẪU: trang trên claude.ai không được phép lấy giá trực tiếp. Mở bản web thethuthiem-ai.github.io/vang-m15 để có giá thật. Không giao dịch theo trang này.';
   K=makeDemo(S.days);$('loadBox').hidden=true;rebuild(true)}
 async function full(){if(busy)return;busy=true;$('reload').disabled=true;const wasDemo=demo;
@@ -709,7 +718,7 @@ async function full(){if(busy)return;busy=true;$('reload').disabled=true;const w
     demo=false;$('demo').hidden=true;K=r.rows;src={key:r.key,name:r.name};lost=false;upd=Date.now();
     prog(.92,'Đang phân tích '+K.length.toLocaleString('vi-VN')+' nến…');await new Promise(r=>setTimeout(r,30));
     A=null;rebuild(true);$('loadBox').hidden=true;
-  }catch(e){$('loadBox').hidden=true;if(inClaude||wasDemo)startDemo();else showErr()}
+  }catch(e){$('loadBox').hidden=true;if(inClaude){try{await startSnap()}catch(e2){startDemo()}}else if(wasDemo)startDemo();else showErr()}
   busy=false;$('reload').disabled=false}
 async function poll(){if(busy||demo||!K.length)return;busy=true;
   try{merge(await getRecent());lost=false;upd=Date.now();rebuild(false)}
@@ -730,7 +739,7 @@ $('set').innerHTML=NUM.map(([k,l,u,st])=>`<label for="f-${k}">${l}<span>${u}</sp
 $('f-days').value=S.days;$('f-env').value=S.env;$('f-tok').value=S.tok;
 NUM.forEach(([k])=>$('f-'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isFinite(v)||(k!=='off'&&v<0)||((k==='cs'||k==='vnd')&&v<=0))return;S[k]=v;save();
   if(!K.length)return;if(k==='spread'||k==='swap'||k==='maxDay'){clearTimeout(spT);spT=setTimeout(()=>{A=null;rebuild(true)},600)}else render()}));
-$('f-days').addEventListener('change',e=>{S.days=+e.target.value;save();if(demo)startDemo();else full()});
+$('f-days').addEventListener('change',e=>{S.days=+e.target.value;save();if(src.key==='snap')startSnap().catch(()=>startDemo());else if(demo)startDemo();else full()});
 $('f-env').addEventListener('change',e=>{S.env=e.target.value;save();if(S.tok.trim()&&!demo)full()});
 $('f-tok').addEventListener('change',e=>{S.tok=e.target.value.trim();save();oErr='';if(!demo)full()});
 $('reload').onclick=()=>{if(demo&&inClaude)return;full()};
