@@ -176,6 +176,7 @@ details[open] summary::after{content:"−"}
 .prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 .warn4{margin-top:10px;font-size:13px;font-weight:600;color:var(--sell)}
 [hidden]{display:none!important}
+.alertbar{margin-top:12px}.alertbar .note{margin-top:6px}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .v4{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
 .v4 th{font-size:12px;color:var(--mut);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
@@ -210,6 +211,7 @@ details[open] summary::after{content:"−"}
       </div>
       <p class="why" id="why">Đang tải dữ liệu giá vàng 15 phút…</p>
       <p class="warn4">Kiểm chứng 8 năm (2019–2026): thắng 52,6% với R:R 1:1,5, trung bình +0,12R mỗi lệnh, có lời cả 8 năm, khoảng 2 lệnh mỗi tuần. Rủi ro 1% mỗi lệnh thì quá khứ cho khoảng 11% vốn mỗi năm, rủi ro 2% khoảng 23% với lúc giảm sâu nhất khoảng 21%. Có những tháng lỗ. Chạy tài khoản demo trước.</p>
+      <div class="alertbar"><div class="acts"><button class="btn" id="alB" type="button">Bật cảnh báo</button><button class="btn ghost" id="wakeB" type="button" hidden>Giữ màn hình sáng: tắt</button></div><p class="note" id="alTxt"></p></div>
       <div id="loadBox"><div class="prog"><i id="progBar"></i></div><p class="note" id="progTxt">Đang tải lịch sử giá để phân tích…</p></div>
     </section>
 
@@ -545,7 +547,7 @@ function render(){
   const last=K[K.length-1],ref=K.find(b=>b.t>=last.t-864e5)||K[0],ch=px-ref.o;
   $('px').textContent=P(px);$('chg').textContent=sg(ch)+' ('+sg(ch/ref.o*100)+'%) 24 giờ';
   document.title=(cu.st==='buy'?'MUA · ':cu.st==='sell'?'BÁN · ':'')+P(px)+' · Vàng M15';
-  status();
+  status();alUI();
   $('decT').textContent=STRATS[S.strat].name+(S.strat==='smi'?' · '+(S.smiSL==='atr'?'SL ATR8':'SL 5 nến'):'')+' · nến đóng '+hm(I.t[A.nC-1]+M15);
   for(const[id,k]of[['tBuy','buy'],['tWait','wait'],['tSell','sell']])$(id).classList.toggle('on',cu.st===k);
   $('why').innerHTML=(src.key==='snap'?'<b>Theo giá lưu sẵn đến '+hm(K[K.length-1].t+M15)+' '+dm(K[K.length-1].t+M15)+'.</b> ':'')+cu.reason;
@@ -703,8 +705,24 @@ function draw(cu){cu=cu||lastCu;lastCu=cu;if(!A||!cu)return;const W=fig.clientWi
 const figRO=new ResizeObserver(()=>draw());figRO.observe(fig);
 
 function beep(){if(!ac)return;try{const t0=ac.currentTime;[880,1320].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+i*.18);g.gain.exponentialRampToValueAtTime(.25,t0+i*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+i*.18+.16);o.connect(g).connect(ac.destination);o.start(t0+i*.18);o.stop(t0+i*.18+.17)})}catch(e){}}
+/* Cảnh báo: tiếng kêu, rung, thông báo trên máy; báo trước 10 phút và khi có lệnh */
+let wl=null,wantWake=false,preKey='',lastHid=0;
+const canNote=()=>'Notification' in window;
+function notify(title,body){try{if(canNote()&&Notification.permission==='granted'){const n=new Notification(title,{body,tag:'vang-m15',renotify:true,requireInteraction:true});n.onclick=()=>{try{window.focus()}catch(e){}n.close()}}}catch(e){}}
+function ring(n){if(!ac)return;for(let k=0;k<n;k++)setTimeout(beep,k*700)}
+function preAlert(){if(!S.snd||demo||!A||S.strat!=='ny')return;const nx=nextNy(),m=(nx-Date.now())/6e4;
+  if(m>0&&m<=10&&String(nx)!==preKey){const tn=trNow();if(tn.d>0&&tn.h>0){preKey=String(nx);ring(2);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+    notify('Còn '+Math.ceil(m)+' phút đến giờ vào lệnh','Lúc '+hm(nx)+' giờ VN. Xu hướng ngày và H4 đang tăng: chuẩn bị MUA XAU/USD.')}}}
+function alUI(){const on=!!S.snd,np=canNote()?Notification.permission:'none',off=src.key==='snap'||src.key==='demo';
+  $('alB').textContent=on?'Tắt cảnh báo':'Bật cảnh báo';$('alB').classList.toggle('ghost',on);$('alB').setAttribute('aria-pressed',on);
+  $('wakeB').hidden=!('wakeLock' in navigator);$('wakeB').textContent='Giữ màn hình sáng: '+(wl?'bật':'tắt');$('wakeB').setAttribute('aria-pressed',!!wl);
+  $('alTxt').textContent=off?'Bản này không có giá trực tiếp nên không báo được. Mở bản web thethuthiem-ai.github.io/vang-m15 để nhận cảnh báo.'
+    :on?'Đang bật: báo trước 10 phút nếu xu hướng đang tăng, và báo khi có lệnh MUA, bằng tiếng kêu, rung'+(np==='granted'?' và thông báo trên máy':'')+'. Cần để trang này mở'+(wl?'; màn hình đang được giữ sáng.':'; trên điện thoại nên bật "Giữ màn hình sáng" và cắm sạc.')+(np==='denied'?' Trình duyệt đang chặn thông báo: mở quyền thông báo cho trang này trong cài đặt trình duyệt.':'')
+    :'Bấm "Bật cảnh báo" để app kêu, rung và hiện thông báo trước giờ vào lệnh 10 phút và khi có lệnh MUA.'}
+async function keepAwake(){try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;alUI()})}catch(e){wl=null}alUI()}
 function alertNew(first){const cu=current(),k=cu.fresh&&cu.act?S.strat+cu.act.i+'|'+cu.act.d:'';
-  if(!first&&k&&k!==lastSig){const d=$('dec');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}if(S.snd)beep()}
+  if(!first&&k&&k!==lastSig){const d=$('dec');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}
+    if(S.snd){ring(3);const a=cu.act;notify((a.d>0?'MUA':'BÁN')+' XAU/USD ngay','Giá vào khoảng '+P(a.e)+' · SL '+P(a.sl)+(a.tp!=null?' · TP '+P(a.tp):'')+' · khối lượng xem trong app')}}
   if(k)lastSig=k}
 /* Phân tích lại khi có nến M15 mới đóng, hoặc khi giá trị nến vừa đóng được sàn chốt lại */
 function rebuild(first){const nC=K.length&&!K[K.length-1].x?K.length-1:K.length,lc=nC?K[nC-1]:null,key=nC+'|'+(lc?[lc.t,lc.c,lc.h,lc.l].join(','):'');
@@ -758,15 +776,22 @@ $('f-days').addEventListener('change',e=>{S.days=+e.target.value;save();if(src.k
 $('f-env').addEventListener('change',e=>{S.env=e.target.value;save();if(S.tok.trim()&&!demo)full()});
 $('f-tok').addEventListener('change',e=>{S.tok=e.target.value.trim();save();oErr='';if(!demo)full()});
 $('reload').onclick=()=>{if(demo&&inClaude)return;full()};
-function sndUI(){$('snd').textContent='Âm báo: '+(S.snd?'bật':'tắt');$('snd').setAttribute('aria-pressed',S.snd)}
-$('snd').onclick=()=>{S.snd=!S.snd;save();sndUI();if(S.snd){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();beep()}catch(e){}}};
+function sndUI(){$('snd').textContent='Âm báo: '+(S.snd?'bật':'tắt');$('snd').setAttribute('aria-pressed',S.snd);alUI()}
+$('snd').onclick=()=>$('alB').click();
+$('alB').onclick=async()=>{S.snd=!S.snd;save();
+  if(S.snd){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();beep()}catch(e){}
+    try{if(canNote()&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
+    notify('Đã bật cảnh báo vàng M15','App sẽ báo trước giờ vào lệnh 10 phút và khi có lệnh MUA.')}
+  sndUI()};
+$('wakeB').onclick=async()=>{if(wl){wantWake=false;try{await wl.release()}catch(e){}wl=null;alUI()}else{wantWake=true;await keepAwake()}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wantWake&&!wl)keepAwake()});
 document.addEventListener('pointerdown',()=>{if(S.snd&&!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#141517';x.fillRect(0,0,180,180);x.fillStyle='#ff4f00';x.fillRect(24,118,132,10);x.fillStyle='#e9eaec';x.font='800 64px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Au',90,80);const u=c.toDataURL('image/png');$('ico').href=u;$('fav').href=u}catch(e){}
 
 $('c-bal').value=S.bal;$('c-risk').value=S.risk;
 window.VANG={candsNy,nextNy,XK,ind,candsBrk,candsSmi,resolve,walk,trade,stats,analyze,makeDemo,shut,get A(){return A},get K(){return K}};
 sndUI();full();
-setInterval(()=>{if(document.hidden)return;if(demo){render();return}poll()},5000);
+setInterval(()=>{if(document.hidden&&Date.now()-lastHid<55000)return;lastHid=Date.now();if(demo){render();return}preAlert();poll()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&K.length)poll()});
 }
 </script>
