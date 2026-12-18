@@ -176,7 +176,7 @@ details[open] summary::after{content:"−"}
 .prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 .warn4{margin-top:10px;font-size:13px;font-weight:600;color:var(--sell)}
 [hidden]{display:none!important}
-.alertbar{margin-top:12px}.alertbar .note{margin-top:6px}
+.alertbar{margin-top:12px}.yrHead{margin:6px 0 10px;font-size:16px}.yrHead b{color:var(--buy)}.alertbar .note{margin-top:6px}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .v4{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums}
 .v4 th{font-size:12px;color:var(--mut);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
@@ -210,7 +210,7 @@ details[open] summary::after{content:"−"}
         <div class="tile sell" id="tSell">BÁN</div>
       </div>
       <p class="why" id="why">Đang tải dữ liệu giá vàng 15 phút…</p>
-      <p class="warn4">Kiểm chứng 8 năm (2019–2026): thắng 52,6% với R:R 1:1,5, trung bình +0,12R mỗi lệnh, có lời cả 8 năm, khoảng 2 lệnh mỗi tuần. Rủi ro 1% mỗi lệnh thì quá khứ cho khoảng 11% vốn mỗi năm, rủi ro 2% khoảng 23% với lúc giảm sâu nhất khoảng 21%. Có những tháng lỗ. Chạy tài khoản demo trước.</p>
+      <p class="warn4">Kiểm chứng 8 năm (2019–2026): thắng 52,6% với R:R 1:1,5, lời trung bình +0,12R <b>mỗi lệnh</b>, khoảng 100 lệnh mỗi năm, tức khoảng <b>+11R mỗi năm</b>; có lời cả 8 năm. Rủi ro 1% mỗi lệnh thì khoảng +11% vốn mỗi năm, rủi ro 2% khoảng +23% với lúc giảm sâu nhất khoảng 21%. Năm 2026 yếu (+3R). Chạy tài khoản demo trước.</p>
       <div class="alertbar"><div class="acts"><button class="btn" id="alB" type="button">Bật cảnh báo</button><button class="btn ghost" id="wakeB" type="button" hidden>Giữ màn hình sáng: tắt</button></div><p class="note" id="alTxt"></p></div>
       <div id="loadBox"><div class="prog"><i id="progBar"></i></div><p class="note" id="progTxt">Đang tải lịch sử giá để phân tích…</p></div>
     </section>
@@ -308,7 +308,7 @@ const inClaude=typeof window.claude!=='undefined'||/claude\.(ai|site)|claudeuser
 const MD=()=>STRATS[S.strat].modes[S.mode[S.strat]];
 if(S.smiSL!=='atr'&&S.smiSL!=='sw')S.smiSL='atr';
 const NYM=[{sl:4,tp:6}];
-const NYT4=[['R:R 1:1,5',[[43.5,.05],[53.7,.07],[47.9,.02],[55.2,.1],[63.2,.31],[50,.11],[58,.2],[46,.05]]]];
+const NYT4=[['R:R 1:1,5',[[43.5,.05,4.6,85],[53.7,.07,8.4,121],[47.9,.02,2,94],[55.2,.1,8.3,87],[63.2,.31,23.4,76],[50,.11,12.3,114],[58,.2,28.4,143],[46,.05,3.2,63]]]];
 const BBT4=[['Cân bằng',[[44.3,-.04],[46.9,.08],[51.3,.17],[44.3,.01]]],['Lời cao',[[35.5,-.05],[38.7,.13],[44.6,.14],[38.8,.01]]]];
 const AST4=[['R:R 1:1',[[53.2,.02],[46.8,-.06],[46.1,-.13],[47.1,-.06],[59.4,.18],[61.9,.26],[59,.15],[59.1,.12]]],['R:R 1:2',[[47.6,.07],[38.9,-.07],[40,-.07],[42.3,-.02],[55.4,.21],[54.8,.26],[45.1,.13],[48.4,.16]]]];
 const VAL4={as1:AST4,as2:AST4,bb15:BBT4,bb3:BBT4,nya:NYT4,nyb:NYT4,nyh:NYT4,brk:[['Nhiều lệnh',[[33.3,-.06],[33.5,-.04],[39.7,.15],[40.3,.19]]],['Cân bằng',[[30.1,-.14],[32.5,-.07],[36.8,.08],[42.3,.25]]],['Chắc ăn',[[28.7,-.19],[29.2,-.15],[35.9,.05],[46.8,.39]]]],
@@ -539,6 +539,10 @@ function momNext(nx){const I=A.I,L=I.N-1,E=nyDay(nx-M15),g=I.gi[L];let ref=null,
   if(ref<5)return{known:false};const v=ref===g?K[L].c:I.DC[ref],w=I.DC[ref-5];return{known:true,ok:v>w,v,w,prov}}
 /* Vàng so với trung bình 50 phiên (dùng phiên đã chốt gần nhất) */
 function reg50(){const I=A.I,L=I.N-1,g=K[L].x&&I.nyH[L]===16&&I.nyM[L]===45?I.gi[L]:I.gi[L]-1;if(g<49||!isFinite(I.D50[g]))return null;return{up:I.DC[g]>I.D50[g],v:I.DC[g],m:I.D50[g]}}
+/* Bảng từng năm: mỗi cột một năm, mỗi dòng một chỉ số; % vốn theo mức rủi ro người dùng nhập (cộng đơn) */
+function yearRows(ys){const f=(v,d)=>v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=v=>v>=0?'pos':'neg',row=(lab,fn,b)=>`<tr${b?' class="cur"':''}><td>${lab}</td>`+ys.map(fn).join('')+'</tr>';
+  return row('Số lệnh',y=>`<td>${y[3]}</td>`)+row('Thắng',y=>`<td>${f(y[0],0)}%</td>`)+row('Lời mỗi lệnh',y=>`<td class="${cl(y[1])}">${y[1]>=0?'+':''}${f(y[1],2)}R</td>`)
+    +row('Lời cả năm',y=>`<td class="${cl(y[2])}">${y[2]>=0?'+':''}${f(y[2],1)}R</td>`,true)+row('Vốn cả năm, rủi ro '+f(S.risk,1)+'%',y=>`<td class="${cl(y[2])}">${y[2]>=0?'+':''}${f(y[2]*S.risk,0)}%</td>`,true)}
 /* Xu hướng hiện tại (nến đã đóng gần nhất) */
 function trNow(){const I=A.I,L=A.nC-1,g=I.gi[L],j=I.h4j[L];return{d:I.trD[L],h:I.trH[L],dc:I.DC[g-1],d20:I.D20[g-1],ea:I.e4a[j],eb:I.e4b[j]}}
 function nextNy(){let t=Math.floor(Date.now()/M15)*M15+M15;for(let k=0;k<4*96*8;k++,t+=M15){const b=t-M15,d=new Date(b+nyOff(b)*36e5);if(d.getUTCHours()===16&&d.getUTCMinutes()===30&&d.getUTCDay()>=1&&d.getUTCDay()<=4)return t}return t}
@@ -632,7 +636,7 @@ function strategy(){const X=A[XK()],ms=X.modes,m=ms[S.mode[S.strat]];
   $('modes').style.gridTemplateColumns=`repeat(${ms.length},minmax(0,1fr))`;
   $('modes').innerHTML=STRATS[S.strat].modes.map((x,k)=>`<button type="button" class="mode" data-m="${k}" aria-pressed="${k===S.mode[S.strat]}"><b>${x.k}</b><span>${x.d}</span><strong class="num">${ms[k].n?pc(ms[k].wr):'—'}</strong><span>thắng · ${sg(ms[k].exp)}R/lệnh · ${ms[k].pw.toFixed(1)} lệnh/tuần</span></button>`).join('');
   const V8=S.strat==='ny'||S.strat==='asia',YRS=V8?[2019,2020,2021,2022,2023,2024,2025,2026]:[2023,2024,2025,2026];
-  let h=`<h3>Kiểm chứng ${V8?'8 năm (2019–2026)':'4 năm (2023–2026)'}</h3><p class="note" style="margin-top:4px">${V8?'Tỷ lệ thắng và lời trung bình mỗi lệnh theo từng năm, đo bằng nến 1 phút, đã trừ spread 0,35 USD tính theo giá vàng hiện nay (0,008% giá) và swap qua đêm. Các năm 2019–2022 là bài thi cuối: dữ liệu chưa ai xem khi chọn chiến lược. ':''}${V8?'':'Tỷ lệ thắng và lời trung bình mỗi lệnh theo từng năm, đo bằng nến 1 phút, đã trừ spread 0,35'}${V8?'':', chưa trừ swap. '}Giá XAU/USD Dukascopy (${V8?'2019':'2023'}–11/2025) và XAUUSDT Binance (12/2025–12/2026). Có lời cả 8 năm, kể cả 2019–2022 là giai đoạn vàng đi ngang và giảm. Tỷ lệ thắng là tỷ lệ đóng lệnh có lời, kể cả lệnh đóng sau 16 giờ; khoảng 26% lệnh chạm TP, 35% chạm SL, còn lại đóng theo giờ.</p><div class="scroll"><table class="v4"><thead><tr><th>Mức</th>${YRS.map(y=>'<th>'+y+'</th>').join('')}</tr></thead><tbody>`+VAL4[XK()].map(([k,ys])=>`<tr${k===MD().k?' class="cur"':''}><td>${k}</td>`+ys.map(([w,r])=>`<td class="${r>=0?'pos':'neg'}">${Math.round(w)}%<small>${sg(r)}R</small></td>`).join('')+'</tr>').join('')+`</tbody></table></div>
+  let h=`<h3>Kiểm chứng ${V8?'8 năm (2019–2026)':'4 năm (2023–2026)'}</h3>${S.strat==='ny'?`<p class="yrHead">Trung bình mỗi năm <b>+11,3R</b>, tức khoảng <b>+${(11.3*S.risk).toLocaleString('vi-VN',{maximumFractionDigits:0})}% vốn</b> với rủi ro ${S.risk.toLocaleString('vi-VN')}% mỗi lệnh. Năm tốt nhất +28R (2025), năm kém nhất +2R (2021). Không năm nào lỗ.</p>`:''}<p class="note" style="margin-top:4px">${V8?'Tỷ lệ thắng và lời trung bình mỗi lệnh theo từng năm, đo bằng nến 1 phút, đã trừ spread 0,35 USD tính theo giá vàng hiện nay (0,008% giá) và swap qua đêm. Các năm 2019–2022 là bài thi cuối: dữ liệu chưa ai xem khi chọn chiến lược. ':''}${V8?'':'Tỷ lệ thắng và lời trung bình mỗi lệnh theo từng năm, đo bằng nến 1 phút, đã trừ spread 0,35'}${V8?'':', chưa trừ swap. '}Giá XAU/USD Dukascopy (${V8?'2019':'2023'}–11/2025) và XAUUSDT Binance (12/2025–12/2026). Có lời cả 8 năm, kể cả 2019–2022 là giai đoạn vàng đi ngang và giảm. Tỷ lệ thắng là tỷ lệ đóng lệnh có lời, kể cả lệnh đóng sau 16 giờ; khoảng 26% lệnh chạm TP, 35% chạm SL, còn lại đóng theo giờ.</p><div class="scroll"><table class="v4"><thead><tr><th>${V8?'Năm':'Mức'}</th>${YRS.map(y=>'<th>'+y+'</th>').join('')}</tr></thead><tbody>`+(VAL4[XK()][0][1][0].length>=4?yearRows(VAL4[XK()][0][1]):VAL4[XK()].map(([k,ys])=>`<tr${k===MD().k?' class="cur"':''}><td>${k}</td>`+ys.map(([w,r])=>`<td class="${r>=0?'pos':'neg'}">${Math.round(w)}%<small>${sg(r)}R</small></td>`).join('')+'</tr>').join(''))+`</tbody></table></div>
   <h3>Dữ liệu đang xem</h3><div class="figs">
     <div><span>Tỷ lệ thắng</span><b class="num">${m.n?pc(m.wr):'—'}</b><small>${m.n} lệnh trong dữ liệu</small></div>
     <div><span>Lời trung bình</span><b class="num ${m.exp>=0?'pos':'neg'}">${sg(m.exp)}R</b><small>mỗi lệnh, sau spread</small></div>
